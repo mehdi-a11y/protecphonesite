@@ -1,0 +1,78 @@
+{
+  "productId": "antichoc-silicone-parfume-incassable",
+  "slug": "silicone-parfume",
+  "name": "Antichoc silicone parfumé + incassable",
+  "title": "انتيشوك سيليكون معطّر + زجاج حماية",
+  "extraPages": [
+    {
+      "slug": "silicone-parfume-commande",
+      "title": "انتيشوك سيليكون معطّر + زجاج حماية",
+      "template": "simple"
+    }
+  ],
+  "deviceType": "iphone",
+  "price": 2900,
+  "wholesalePrice": 0,
+  "stock": 0,
+  "availableFromSupplier": true,
+  "photos": [
+    "00-couleurs.jpg",
+    "01-rose.jpg",
+    "02-orange.jpg",
+    "03-blanc.jpg",
+    "04-dore.jpg",
+    "05-bleu-ciel.jpg",
+    "06-noir.jpg",
+    "07-gris.jpg",
+    "08-vert.jpg"
+  ],
+  "description": "انتيشوك سيليكون معطّر + زجاج حماية بـ 2900 دج:\n\n• فيه عطر: ريحة زينة تخرج من الانتيشوك\n• سيليكون ناعم ومريح في اليد\n• بلوك كاميرا لامع بستراس، وحماية لكل عدسة\n• زجاج حماية Magic HOCO Plus 9H على قياس تيليفونك\n• 8 ألوان: وردي، أورونج، أبيض، ذهبي، أزرق سماوي، أسود، رمادي، أخضر\n\nمتوفر من iPhone 11 حتى iPhone 17 Pro Max (ماعدا موديلات Plus).\n\nالدفع عند الاستلام، التوصيل لـ 58 ولاية.",
+  "landing": {
+    "lang": "ar",
+    "theme": "light",
+    "accentColor": "#ec4899",
+    "topBanner": "🌸 انتيشوك معطّر + زجاج بـ 2900 دج · التوصيل لـ 58 ولاية · الدفع عند الاستلام",
+    "badge": "جديد: انتيشوك بالريحة 🌸",
+    "headlineHighlight": "انتيشوك معطّر + زجاج حماية",
+    "subtitle": "أول انتيشوك فيه عطر: كل ما تشدّ تيليفونك تشمّ ريحة زينة. سيليكون ناعم، بلوك كاميرا لامع بالستراس، ومعاه زجاج Magic HOCO Plus.",
+    "heroBadge": "8 ألوان",
+    "galleryTitle": "الألوان",
+    "featuresTitle": "علاش هاد الانتيشوك؟",
+    "designsTitle": "اختار اللون اللي يعجبك",
+    "designLabel": "اللون",
+    "benefits": [
+      "🌸 | فيه عطر | ريحة زينة تخرج من الانتيشوك كل ما تشدّ تيليفونك",
+      "🤲 | سيليكون ناعم | مريح في اليد وما يزلقش",
+      "💎 | بلوك كاميرا لامع | ستراس وحماية لكل عدسة",
+      "🛡️ | زجاج Magic HOCO Plus 9H | يحمي الشاشة من الكسر والخدوش",
+      "🎨 | 8 ألوان | اختار اللون اللي يمشي مع ستيلك"
+    ],
+    "packDetails": [
+      "📱 | انتيشوك سيليكون معطّر | ريحة زينة · سيليكون ناعم · بلوك كاميرا لامع بالستراس · حماية العدسات · 8 ألوان",
+      "🛡️ | زجاج حماية Magic HOCO Plus | صلابة 9H · طبقة ضد البصمات · وضوح عالي · على قياس تيليفونك"
+    ],
+    "offerTitle": "هدية تفرّح 🎁",
+    "offerText": "انتيشوك معطّر + زجاج حماية بـ 2900 دج: لروحك ولا هدية. استلم في دارك وادفع عند الاستلام.",
+    "oldPrice": 3900,
+    "includes": [
+      "زجاج حماية Magic HOCO Plus"
+    ],
+    "designs": [
+      { "id": "rose", "name": "وردي", "photo": "01-rose.jpg" },
+      { "id": "orange", "name": "أورونج", "photo": "02-orange.jpg" },
+      { "id": "blanc", "name": "أبيض", "photo": "03-blanc.jpg" },
+      { "id": "dore", "name": "ذهبي", "photo": "04-dore.jpg" },
+      { "id": "bleu-ciel", "name": "أزرق سماوي", "photo": "05-bleu-ciel.jpg" },
+      { "id": "noir", "name": "أسود", "photo": "06-noir.jpg" },
+      { "id": "gris", "name": "رمادي", "photo": "07-gris.jpg" },
+      { "id": "vert", "name": "أخضر", "photo": "08-vert.jpg" }
+    ],
+    "faq": [
+      "يناسب تيليفوني؟ | من iPhone 11 حتى iPhone 17 Pro Max. موديلات Plus (14 Plus، 15 Plus، 16 Plus) ماشي متوفرة.",
+      "الريحة تبقى؟ | الانتيشوك فيه عطر في المادة تاعو، الريحة تبان كي تشدّو في يدك.",
+      "الزجاج على قياس تيليفوني؟ | إيه، نبعثو الزجاج على قياس الموديل اللي تختارو.",
+      "كيفاش نخلّص؟ | تخلّص كي توصلك السلعة، الدفع عند الاستلام.",
+      "توصلو لولايتي؟ | نوصلو لـ 58 ولاية، للدار ولا لمكتب ياليدين."
+    ]
+  }
+}
