@@ -114,12 +114,23 @@ async function main() {
       if (i < 0) throw new Error(`Photo de « ${label} » absente de "photos" : ${f}`)
       return i
     }
+    const colorPhotos = (map, label) =>
+      map ? Object.fromEntries(Object.entries(map).map(([color, f]) => [color, photoIndex(f, `${label} ${color}`)])) : undefined
     landing.kitBuilder = {
       ...landing.kitBuilder,
       parts: landing.kitBuilder.parts.map((p) => ({
         ...p,
         photo: photoIndex(p.photo, p.label),
-        ...(p.variants ? { variants: p.variants.map((v) => ({ ...v, photo: photoIndex(v.photo, v.label) })) } : {}),
+        ...(p.colorPhotos ? { colorPhotos: colorPhotos(p.colorPhotos, p.label) } : {}),
+        ...(p.variants
+          ? {
+              variants: p.variants.map((v) => ({
+                ...v,
+                photo: photoIndex(v.photo, v.label),
+                ...(v.colorPhotos ? { colorPhotos: colorPhotos(v.colorPhotos, v.label) } : {}),
+              })),
+            }
+          : {}),
       })),
     }
   }

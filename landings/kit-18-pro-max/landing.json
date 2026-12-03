@@ -24,7 +24,23 @@
     "03-sersou-2.jpg",
     "04-antichoc-silicone.jpg",
     "05-antichoc-silicone-2.jpg",
-    "06-antichoc-magsafe.jpg"
+    "06-antichoc-magsafe.jpg",
+    "p-dos-bleu.jpg",
+    "p-dos-bordeaux.jpg",
+    "p-dos-blanc.jpg",
+    "p-dos-noir.jpg",
+    "p-sersou-bleu.jpg",
+    "p-sersou-bordeaux.jpg",
+    "p-sersou-blanc.jpg",
+    "p-sersou-noir.jpg",
+    "p-silicone-bleu.jpg",
+    "p-silicone-bordeaux.jpg",
+    "p-silicone-blanc.jpg",
+    "p-silicone-noir.jpg",
+    "p-magsafe-bleu.jpg",
+    "p-magsafe-bordeaux.jpg",
+    "p-magsafe-blanc.jpg",
+    "p-magsafe-noir.jpg"
   ],
   "description": "كيت يبدّل لوك تيليفونك لـ iPhone 18 Pro Max، وانت اللي تختار واش تحب:\n\n• الظهر: ظهر جديد ببلوك كاميرا عريض كيما 18 Pro Max، وحلقات تحمي العدسات (بلا لوغو)\n• السرسو: إطار يحيط بالتيليفون ويحمي الجوانب\n• الانتيشوك: سيليكون ناعم ولا شفاف MagSafe\n🎁 زجاج حماية Magic HOCO Plus هدية مع كل طلب\n• 4 ألوان: أزرق، عنابي، أبيض، أسود، وتقدر تخلط الألوان لـ iPhone 13 Pro، 14 Pro، 13 Pro Max، 14 Pro Max، 15 Pro Max، 16 Pro Max و 17 Pro Max.\n\nالدفع عند الاستلام، التوصيل لـ 58 ولاية.",
   "landing": {
@@ -82,7 +98,13 @@
           "desc": "ظهر جديد ببلوك كاميرا عريض كيما 18 Pro Max وحلقات على العدسات (بلا لوغو).",
           "price": 2980,
           "photo": "01-dos.jpg",
-          "wholesale": 800
+          "wholesale": 800,
+          "colorPhotos": {
+            "bleu": "p-dos-bleu.jpg",
+            "bordeaux": "p-dos-bordeaux.jpg",
+            "blanc": "p-dos-blanc.jpg",
+            "noir": "p-dos-noir.jpg"
+          }
         },
         {
           "id": "sersou",
@@ -92,7 +114,13 @@
           "desc": "إطار يحيط بالتيليفون ويحمي الجوانب والزوايا.",
           "price": 2580,
           "photo": "02-sersou.jpg",
-          "wholesale": 400
+          "wholesale": 400,
+          "colorPhotos": {
+            "bleu": "p-sersou-bleu.jpg",
+            "bordeaux": "p-sersou-bordeaux.jpg",
+            "blanc": "p-sersou-blanc.jpg",
+            "noir": "p-sersou-noir.jpg"
+          }
         },
         {
           "id": "antichoc",
@@ -109,7 +137,13 @@
               "photo": "04-antichoc-silicone.jpg",
               "look": "silicone",
               "wholesale": 450,
-              "price": 2630
+              "price": 2630,
+              "colorPhotos": {
+                "bleu": "p-silicone-bleu.jpg",
+                "bordeaux": "p-silicone-bordeaux.jpg",
+                "blanc": "p-silicone-blanc.jpg",
+                "noir": "p-silicone-noir.jpg"
+              }
             },
             {
               "id": "antichoc-magsafe",
@@ -119,7 +153,13 @@
               "photo": "06-antichoc-magsafe.jpg",
               "look": "magsafe",
               "wholesale": 500,
-              "price": 2680
+              "price": 2680,
+              "colorPhotos": {
+                "bleu": "p-magsafe-bleu.jpg",
+                "bordeaux": "p-magsafe-bordeaux.jpg",
+                "blanc": "p-magsafe-blanc.jpg",
+                "noir": "p-magsafe-noir.jpg"
+              }
             }
           ]
         }
@@ -159,7 +199,7 @@
     },
     "faq": [
       "يناسب تيليفوني؟ | اختار الموديل تاعك في الخطوة 1. متوفر لـ 13 Pro و 14 Pro، وكل الـ Pro Max من 13 حتى 17.",
-      "لازم ناخذ الكيت كامل؟ | لا، تقدر تاخذ غير الظهر، غير السرسو، غير الانتيشوك، ولا أي خلطة. وكي تاخذ أكثر تخلّص أقل.",
+      "لازم ناخذ الكيت كامل؟ | لا، تقدر تاخذ غير الظهر، غير السرسو، غير الانتيشوك، ولا أي خلطة. وتقدر تاخذ أكثر من وحدة من نفس القطعة (مثلاً 2 انتيشوك بلونين). كل قطعة زايدة تخلّص فيها أقل.",
       "نقدر نخلط الألوان؟ | إيه، كل قطعة باللون اللي تحبو، مثلاً ظهر عنابي مع سرسو أسود.",
       "كاين لوغو على الظهر؟ | لا، الظهر بلا لوغو.",
       "الزجاج الهدية على قياس تيليفوني؟ | إيه، نبعثو زجاج Magic HOCO Plus على قياس الموديل اللي تختارو، مجاناً مع كل طلب.",

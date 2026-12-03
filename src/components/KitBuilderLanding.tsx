@@ -17,18 +17,20 @@ interface Props {
 
 const DEFAULT_ACCENT = '#e11d48'
 const ARABIC_FONT_ID = 'landing-font-cairo'
+/** Nombre maximum d'exemplaires d'une même pièce dans une commande */
+const MAX_PER_PART = 5
 
 const T = {
   without: 'بلا',
-  with: 'مع',
+  add: 'زيد',
+  remove: 'نحّي',
   model: 'موديل تيليفونك',
   pickModel: 'اختار موديل تيليفونك',
   pickPart: 'اختار على الأقل قطعة وحدة',
-  color: 'اللون',
   preview: 'كيفاش يبان تيليفونك',
   before: 'قبل',
   after: 'بعد',
-  mix: 'تقدر تخلط الألوان كيما تحب',
+  mix: 'تقدر تخلط الألوان، وتقدر تاخذ أكثر من قطعة من نفس النوع',
   name: 'الاسم الكامل',
   phone: 'رقم الهاتف',
   wilaya: 'الولاية',
@@ -46,8 +48,10 @@ const T = {
   summary: 'ملخص الطلب',
   shipping: 'التوصيل',
   shippingTbd: 'اختر الولاية',
-  discount: 'تخفيض الكيت',
-  total: 'المجموع',
+  shippingLater: 'التوصيل يتحسب كي تختار الولاية',
+  saved: (amount: string) => `وفّرت ${amount} على خاطر خذيت الكيت`,
+  finalPrice: 'السعر النهائي',
+  yourKit: 'الكيت تاعك',
   submit: 'تأكيد الطلب',
   sending: 'جاري الإرسال…',
   fillForm: 'يرجى ملء جميع الخانات',
@@ -66,20 +70,25 @@ const T = {
   trust: [['🚚', 'توصيل سريع'], ['✅', 'ضمان الجودة'], ['💵', 'الدفع عند الاستلام']],
   realPhotos: 'الصور الحقيقية',
   da: 'دج',
-  save: 'وفّرت',
   free: 'مجاناً',
   giftEvery: 'هدية مع كل طلب',
   nothing: 'ما اخترت حتى قطعة',
-  discountHint: (n: number, amount: string) => `زيد ${n === 1 ? 'قطعة' : `${n} قطع`} ووفّر ${amount}`,
+  alone: 'وحدها',
+  discountHint: (amount: string) => `كل قطعة زايدة توفّر ${amount}`,
+  edit: '✏️ بدّل',
 }
 
 const fmt = (n: number) => `${n.toLocaleString('fr-FR')} ${T.da}`
 
-/** Choix du client pour une pièce : null = sans ; sinon couleur (+ variante éventuelle). */
-type PartChoice = { colorId: string; variantId?: string } | null
+/** Un exemplaire d'une pièce choisi par le client. */
+interface KitItem {
+  uid: number
+  colorId: string
+  variantId?: string
+}
 
 /* ------------------------------------------------------------------ */
-/* Aperçu dynamique : dos d'un iPhone, sans logo, avec les pièces choisies */
+/* Aperçu : dos d'un iPhone (sans logo) rendu avec les pièces choisies */
 /* ------------------------------------------------------------------ */
 
 function shade(hex: string, amount: number): string {
@@ -93,14 +102,18 @@ function shade(hex: string, amount: number): string {
   return `#${((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1)}`
 }
 
-function Lens({ cx, cy, ring }: { cx: number; cy: number; ring: string }) {
+/** Objectif photo : bague métal, verre saphir avec reflets (dégradés uniquement, pas de filtre). */
+function Lens({ cx, cy, r, uid }: { cx: number; cy: number; r: number; uid: string }) {
   return (
     <g>
-      <circle cx={cx} cy={cy} r={19} fill={ring} />
-      <circle cx={cx} cy={cy} r={15.5} fill="#0b0b10" />
-      <circle cx={cx} cy={cy} r={10} fill="#1d2233" />
-      <circle cx={cx} cy={cy} r={5.5} fill="#0a0d18" />
-      <circle cx={cx - 4} cy={cy - 4} r={2.6} fill="#ffffff" opacity={0.35} />
+      <circle cx={cx} cy={cy + 1.5} r={r + 1} fill="#000" opacity={0.35} />
+      <circle cx={cx} cy={cy} r={r} fill={`url(#${uid}-ring)`} />
+      <circle cx={cx} cy={cy} r={r * 0.8} fill="#07080c" />
+      <circle cx={cx} cy={cy} r={r * 0.66} fill={`url(#${uid}-glass)`} />
+      <circle cx={cx} cy={cy} r={r * 0.3} fill="#03040a" />
+      <circle cx={cx} cy={cy} r={r * 0.3} fill="none" stroke="#3b3f8f" strokeWidth={0.8} opacity={0.7} />
+      <ellipse cx={cx - r * 0.25} cy={cy - r * 0.3} rx={r * 0.22} ry={r * 0.13} fill="#fff" opacity={0.55} transform={`rotate(-35 ${cx} ${cy})`} />
+      <circle cx={cx + r * 0.28} cy={cy + r * 0.26} r={r * 0.07} fill="#c4b5fd" opacity={0.7} />
     </g>
   )
 }
@@ -111,125 +124,164 @@ interface PreviewProps {
   antichoc: { hex: string; look: 'silicone' | 'magsafe' } | null
   /** Vue « avant » : iPhone d'origine, sans aucune pièce */
   before?: boolean
-  /** Vue éclatée : n'affiche qu'une seule pièce */
-  only?: 'dos' | 'sersou' | 'antichoc'
 }
 
-function PhonePreview({ dos, sersou, antichoc, before, only }: PreviewProps) {
+function PhonePreview({ dos, sersou, antichoc, before }: PreviewProps) {
   const uid = useRef(`kp${Math.random().toString(36).slice(2, 8)}`).current
   const showDos = !before && dos
   const showSersou = !before && sersou
-  const showCase = !before && (!only || only === 'antichoc') ? antichoc : null
-  const back = showDos ? dos! : '#c9ccd1'
-  const frame = showSersou ? sersou! : '#a1a1aa'
+  const showCase = !before ? antichoc : null
+  const back = showDos ? dos! : '#c7cacf'
+  const frame = showSersou ? sersou! : '#9ca3af'
+  const caseHex = showCase?.hex ?? '#000000'
 
   // Corps du téléphone
-  const body = { x: 34, y: 22, w: 172, h: 416, r: 40 }
+  const B = { x: 38, y: 24, w: 164, h: 414, r: 38 }
+  // Plateau caméra (look 18 Pro Max) : toute la largeur, ~1/3 de la hauteur
+  const plateauH = 136
+  // Fenêtre caméra de l'antichoc silicone
+  const win = { x: 48, y: 33, w: 144, h: 120, r: 26 }
+  const rr = (x: number, y: number, w: number, h: number, r: number) =>
+    `M ${x + r} ${y} H ${x + w - r} A ${r} ${r} 0 0 1 ${x + w} ${y + r} V ${y + h - r} A ${r} ${r} 0 0 1 ${x + w - r} ${y + h} H ${x + r} A ${r} ${r} 0 0 1 ${x} ${y + h - r} V ${y + r} A ${r} ${r} 0 0 1 ${x + r} ${y} Z`
+  const outer = rr(26, 12, 188, 438, 48)
 
   return (
-    <svg viewBox="0 0 240 460" className="w-full h-full" role="img" aria-label={T.preview}>
+    <svg viewBox="0 0 240 470" className="w-full h-full" role="img" aria-label={T.preview}>
       <defs>
-        <linearGradient id={`${uid}-gloss`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#ffffff" stopOpacity="0.28" />
-          <stop offset="0.45" stopColor="#ffffff" stopOpacity="0.04" />
-          <stop offset="1" stopColor="#000000" stopOpacity="0.18" />
-        </linearGradient>
+        {/* Métal brossé du plateau et du dos */}
         <linearGradient id={`${uid}-metal`} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor={shade(frame, 0.35)} />
-          <stop offset="0.5" stopColor={frame} />
-          <stop offset="1" stopColor={shade(frame, -0.3)} />
+          <stop offset="0" stopColor={shade(back, -0.18)} />
+          <stop offset="0.18" stopColor={shade(back, 0.3)} />
+          <stop offset="0.5" stopColor={shade(back, 0.08)} />
+          <stop offset="0.82" stopColor={shade(back, 0.28)} />
+          <stop offset="1" stopColor={shade(back, -0.22)} />
         </linearGradient>
+        {/* Panneau mat du bas */}
+        <linearGradient id={`${uid}-matte`} x1="0" y1="0" x2="0.4" y2="1">
+          <stop offset="0" stopColor={shade(back, 0.12)} />
+          <stop offset="0.6" stopColor={back} />
+          <stop offset="1" stopColor={shade(back, -0.16)} />
+        </linearGradient>
+        <linearGradient id={`${uid}-frame`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor={shade(frame, 0.45)} />
+          <stop offset="0.3" stopColor={frame} />
+          <stop offset="0.7" stopColor={shade(frame, -0.25)} />
+          <stop offset="1" stopColor={shade(frame, 0.3)} />
+        </linearGradient>
+        <radialGradient id={`${uid}-ring`} cx="0.35" cy="0.3" r="0.8">
+          <stop offset="0" stopColor={shade(back, 0.55)} />
+          <stop offset="0.55" stopColor={shade(back, -0.05)} />
+          <stop offset="1" stopColor={shade(back, -0.45)} />
+        </radialGradient>
+        <radialGradient id={`${uid}-glass`} cx="0.4" cy="0.35" r="0.75">
+          <stop offset="0" stopColor="#3a3f6e" />
+          <stop offset="0.45" stopColor="#15172e" />
+          <stop offset="1" stopColor="#05060d" />
+        </radialGradient>
+        <radialGradient id={`${uid}-flash`} cx="0.45" cy="0.4" r="0.7">
+          <stop offset="0" stopColor="#fffbeb" />
+          <stop offset="0.6" stopColor="#fde68a" />
+          <stop offset="1" stopColor="#b45309" />
+        </radialGradient>
+        <linearGradient id={`${uid}-silicone`} x1="0" y1="0" x2="0.5" y2="1">
+          <stop offset="0" stopColor={shade(caseHex, 0.14)} />
+          <stop offset="0.55" stopColor={caseHex} />
+          <stop offset="1" stopColor={shade(caseHex, -0.2)} />
+        </linearGradient>
+        <linearGradient id={`${uid}-bumper`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor={shade(caseHex, 0.25)} />
+          <stop offset="0.5" stopColor={caseHex} />
+          <stop offset="1" stopColor={shade(caseHex, -0.2)} />
+        </linearGradient>
+        <linearGradient id={`${uid}-sheen`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.22" />
+          <stop offset="0.35" stopColor="#fff" stopOpacity="0.04" />
+          <stop offset="0.65" stopColor="#fff" stopOpacity="0" />
+          <stop offset="1" stopColor="#000" stopOpacity="0.16" />
+        </linearGradient>
+        <radialGradient id={`${uid}-shadow`} cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#000" stopOpacity="0.55" />
+          <stop offset="1" stopColor="#000" stopOpacity="0" />
+        </radialGradient>
         <clipPath id={`${uid}-body`}>
-          <rect x={body.x} y={body.y} width={body.w} height={body.h} rx={body.r} />
+          <rect x={B.x} y={B.y} width={B.w} height={B.h} rx={B.r} />
         </clipPath>
       </defs>
 
-      {/* Ombre au sol */}
-      {!only && <ellipse cx="120" cy="452" rx="80" ry="6" fill="#000" opacity="0.35" />}
+      {/* Ombre au sol (dégradé, pas de flou : évite les zones noires sur iPhone) */}
+      <ellipse cx="120" cy="456" rx="96" ry="10" fill={`url(#${uid}-shadow)`} />
 
       {/* Dos */}
-      {(!only || only === 'dos') && (
       <g clipPath={`url(#${uid}-body)`}>
-        <rect x={body.x} y={body.y} width={body.w} height={body.h} fill={back} />
         {showDos ? (
-          // Look 18 Pro Max : plateau caméra sur toute la largeur
           <g>
-            <rect x={body.x} y={body.y} width={body.w} height={128} fill={shade(back, 0.1)} />
-            <rect x={body.x} y={body.y + 126} width={body.w} height={3} fill={shade(back, -0.25)} opacity={0.6} />
-            <Lens cx={76} cy={62} ring={shade(back, -0.15)} />
-            <Lens cx={76} cy={108} ring={shade(back, -0.15)} />
-            <Lens cx={118} cy={85} ring={shade(back, -0.15)} />
-            <circle cx={180} cy={58} r={8} fill="#fde68a" stroke={shade(back, -0.2)} strokeWidth={2} />
-            <circle cx={180} cy={84} r={2.5} fill="#111" opacity={0.6} />
-            <circle cx={180} cy={108} r={8} fill="#111" />
+            {/* Coque métal + plateau caméra pleine largeur */}
+            <rect x={B.x} y={B.y} width={B.w} height={B.h} fill={`url(#${uid}-metal)`} />
+            {/* Panneau mat du bas, légèrement en retrait */}
+            <rect x={B.x + 8} y={B.y + plateauH + 8} width={B.w - 16} height={B.h - plateauH - 16} rx={30} fill={`url(#${uid}-matte)`} />
+            <rect x={B.x + 8} y={B.y + plateauH + 8} width={B.w - 16} height={4} fill="#000" opacity={0.18} />
+            {/* Arête du plateau */}
+            <rect x={B.x} y={B.y + plateauH} width={B.w} height={1.5} fill="#fff" opacity={0.35} />
+            <Lens cx={80} cy={64} r={22} uid={uid} />
+            <Lens cx={80} cy={116} r={22} uid={uid} />
+            <Lens cx={127} cy={90} r={22} uid={uid} />
+            <circle cx={176} cy={58} r={8.5} fill={`url(#${uid}-flash)`} stroke={shade(back, -0.3)} strokeWidth={1.2} />
+            <circle cx={176} cy={88} r={2.2} fill="#111" opacity={0.7} />
+            <circle cx={176} cy={118} r={9} fill="#0b0b10" stroke={shade(back, -0.3)} strokeWidth={1.2} />
+            <circle cx={174} cy={116} r={2.5} fill="#fff" opacity={0.25} />
           </g>
         ) : (
-          // iPhone d'origine : petit bloc caméra carré
+          // iPhone d'origine : verre dépoli gris + petit bloc caméra carré
           <g>
-            <rect x={44} y={32} width={92} height={92} rx={24} fill={shade(back, 0.12)} stroke={shade(back, -0.15)} strokeWidth={1.5} />
-            <Lens cx={68} cy={56} ring={shade(back, -0.1)} />
-            <Lens cx={68} cy={100} ring={shade(back, -0.1)} />
-            <Lens cx={110} cy={78} ring={shade(back, -0.1)} />
-            <circle cx={112} cy={50} r={5} fill="#fde68a" />
+            <rect x={B.x} y={B.y} width={B.w} height={B.h} fill={`url(#${uid}-matte)`} />
+            <rect x={48} y={34} width={96} height={96} rx={26} fill={shade(back, 0.15)} stroke={shade(back, -0.2)} strokeWidth={1.5} />
+            <Lens cx={72} cy={58} r={16} uid={uid} />
+            <Lens cx={72} cy={106} r={16} uid={uid} />
+            <Lens cx={118} cy={82} r={16} uid={uid} />
+            <circle cx={120} cy={50} r={5} fill={`url(#${uid}-flash)`} />
           </g>
         )}
-        <rect x={body.x} y={body.y} width={body.w} height={body.h} fill={`url(#${uid}-gloss)`} />
+        <rect x={B.x} y={B.y} width={B.w} height={B.h} fill={`url(#${uid}-sheen)`} />
       </g>
-      )}
 
-      {/* Cadre (sersou) ou tranche d'origine */}
-      {(!only || only === 'sersou') && (
-      <rect
-        x={body.x}
-        y={body.y}
-        width={body.w}
-        height={body.h}
-        rx={body.r}
-        fill="none"
-        stroke={showSersou ? `url(#${uid}-metal)` : frame}
-        strokeWidth={only === 'sersou' ? 12 : showSersou ? 7 : 3.5}
-      />
-      )}
-      {showSersou && (!only || only === 'sersou') && (
+      {/* Tranche : sersou (cadre métal) ou bord d'origine */}
+      <rect x={B.x} y={B.y} width={B.w} height={B.h} rx={B.r} fill="none" stroke={`url(#${uid}-frame)`} strokeWidth={showSersou ? 8 : 3.5} />
+      {showSersou && (
         <>
-          {/* Boutons latéraux du cadre */}
-          <rect x={body.x + body.w + 2} y={130} width={4} height={46} rx={2} fill={shade(frame, -0.2)} />
-          <rect x={body.x - 6} y={110} width={4} height={26} rx={2} fill={shade(frame, -0.2)} />
-          <rect x={body.x - 6} y={146} width={4} height={40} rx={2} fill={shade(frame, -0.2)} />
-          <rect x={body.x - 6} y={192} width={4} height={40} rx={2} fill={shade(frame, -0.2)} />
+          <rect x={B.x + 4.5} y={B.y + 4.5} width={B.w - 9} height={B.h - 9} rx={B.r - 4} fill="none" stroke="#fff" strokeOpacity={0.25} strokeWidth={1} />
+          <rect x={B.x + B.w + 3} y={128} width={4} height={50} rx={2} fill={`url(#${uid}-frame)`} />
+          <rect x={B.x - 7} y={108} width={4} height={26} rx={2} fill={`url(#${uid}-frame)`} />
+          <rect x={B.x - 7} y={146} width={4} height={40} rx={2} fill={`url(#${uid}-frame)`} />
+          <rect x={B.x - 7} y={194} width={4} height={40} rx={2} fill={`url(#${uid}-frame)`} />
         </>
       )}
 
-      {/* Antichoc */}
+      {/* Antichoc silicone : couvre le dos, grande fenêtre sur le plateau caméra */}
       {showCase?.look === 'silicone' && (
         <g>
-          <path
-            fillRule="evenodd"
-            fill={showCase.hex}
-            d={`M ${22 + 48} 10 H ${218 - 48} A 48 48 0 0 1 218 58 V 402 A 48 48 0 0 1 ${218 - 48} 450 H ${22 + 48} A 48 48 0 0 1 22 402 V 58 A 48 48 0 0 1 ${22 + 48} 10 Z
-               M ${48 + 24} 34 H ${192 - 24} A 24 24 0 0 1 192 58 V 112 A 24 24 0 0 1 ${192 - 24} 136 H ${48 + 24} A 24 24 0 0 1 48 112 V 58 A 24 24 0 0 1 ${48 + 24} 34 Z`}
-          />
-          <path
-            fill="none"
-            stroke={shade(showCase.hex, -0.25)}
-            strokeWidth={1.5}
-            d={`M ${48 + 24} 34 H ${192 - 24} A 24 24 0 0 1 192 58 V 112 A 24 24 0 0 1 ${192 - 24} 136 H ${48 + 24} A 24 24 0 0 1 48 112 V 58 A 24 24 0 0 1 ${48 + 24} 34 Z`}
-          />
-          <rect x={22} y={10} width={196} height={440} rx={48} fill={`url(#${uid}-gloss)`} opacity={0.6} pointerEvents="none" />
+          <path fillRule="evenodd" fill={`url(#${uid}-silicone)`} d={`${outer} ${rr(win.x, win.y, win.w, win.h, win.r)}`} />
+          <path d={rr(win.x, win.y, win.w, win.h, win.r)} fill="none" stroke={shade(caseHex, -0.35)} strokeWidth={3} />
+          <path d={rr(win.x - 2, win.y - 2, win.w + 4, win.h + 4, win.r + 2)} fill="none" stroke="#fff" strokeOpacity={0.18} strokeWidth={1} />
+          <path d={outer} fill="none" stroke="#fff" strokeOpacity={0.14} strokeWidth={1.5} />
+          <rect x={213} y={124} width={5} height={56} rx={2.5} fill={shade(caseHex, -0.12)} />
+          <rect x={22} y={146} width={5} height={42} rx={2.5} fill={shade(caseHex, -0.12)} />
+          <rect x={22} y={194} width={5} height={42} rx={2.5} fill={shade(caseHex, -0.12)} />
+          <path fillRule="evenodd" d={`${outer} ${rr(win.x, win.y, win.w, win.h, win.r)}`} fill={`url(#${uid}-sheen)`} opacity={0.7} pointerEvents="none" />
         </g>
       )}
+
+      {/* Antichoc transparent MagSafe */}
       {showCase?.look === 'magsafe' && (
         <g>
-          {/* Dos transparent */}
-          <rect x={24} y={12} width={192} height={436} rx={46} fill="#ffffff" opacity={0.07} />
-          {/* Contour coloré */}
-          <rect x={26} y={14} width={188} height={432} rx={44} fill="none" stroke={showCase.hex} strokeWidth={9} />
-          {/* Cadre autour du plateau caméra */}
-          <rect x={44} y={30} width={152} height={110} rx={26} fill="none" stroke={showCase.hex} strokeWidth={8} />
-          <rect x={26} y={138} width={188} height={8} fill={showCase.hex} />
-          {/* Anneau MagSafe */}
-          <path d="M 92 334 A 58 58 0 1 1 148 334" fill="none" stroke={showCase.hex} strokeWidth={13} strokeLinecap="round" />
-          <rect x={113} y={352} width={14} height={34} rx={7} fill={showCase.hex} />
+          <path d={outer} fill="#fff" opacity={0.06} />
+          <path d="M 50 170 L 120 170 L 60 430 L 40 430 Z" fill="#fff" opacity={0.08} />
+          <path d="M 140 170 L 160 170 L 100 430 L 80 430 Z" fill="#fff" opacity={0.05} />
+          <path d={outer} fill="none" stroke={`url(#${uid}-bumper)`} strokeWidth={11} />
+          <path d={rr(46, 30, 148, 124, 26)} fill="none" stroke={`url(#${uid}-bumper)`} strokeWidth={8} />
+          <rect x={26} y={150} width={188} height={9} fill={`url(#${uid}-bumper)`} />
+          <path d="M 92 344 A 58 58 0 1 1 148 344" fill="none" stroke={`url(#${uid}-bumper)`} strokeWidth={14} strokeLinecap="round" />
+          <rect x={113} y={360} width={14} height={36} rx={7} fill={`url(#${uid}-bumper)`} />
+          <path d={outer} fill="none" stroke="#fff" strokeOpacity={0.2} strokeWidth={1.2} />
         </g>
       )}
     </svg>
@@ -272,92 +324,125 @@ export function KitBuilderLanding({ product, title }: Props) {
   )
   const [modelId, setModelId] = useState('')
 
-  // Par défaut : kit complet, même couleur partout
+  // Par défaut : kit complet, une pièce de chaque, même couleur
   const defaultColor = colors[1]?.id ?? colors[0]?.id ?? ''
-  const [choices, setChoices] = useState<Record<string, PartChoice>>(() =>
-    Object.fromEntries(parts.map((p) => [p.id, { colorId: defaultColor, variantId: p.variants?.[0]?.id }])),
+  const uidRef = useRef(0)
+  const newItem = (colorId: string, variantId?: string): KitItem => ({ uid: ++uidRef.current, colorId, variantId })
+  const [items, setItems] = useState<Record<string, KitItem[]>>(() =>
+    Object.fromEntries(parts.map((p) => [p.id, [newItem(defaultColor, p.variants?.[0]?.id)]])),
   )
-  const [lastColor, setLastColor] = useState<Record<string, string>>({})
+  // Exemplaire affiché dans l'aperçu pour chaque pièce (le dernier touché)
+  const [focus, setFocus] = useState<Record<string, number>>({})
   const [view, setView] = useState<'after' | 'before'>('after')
   const [zoomPhoto, setZoomPhoto] = useState<string | null>(null)
 
   const colorOrderable = (colorId: string) =>
     modelId ? isVariantOrderable(product, colorId, modelId) : modelIds.some((m) => isVariantOrderable(product, colorId, m))
 
-  const variantOf = (part: KitBuilderPart, choice: PartChoice) =>
-    choice?.variantId ? part.variants?.find((v) => v.id === choice.variantId) : undefined
+  const variantOf = (part: KitBuilderPart, item: KitItem | undefined) =>
+    item?.variantId ? part.variants?.find((v) => v.id === item.variantId) : undefined
   // Prix : depuis le prix de gros (pricing) ou prix fixes de la config
   const pricing = kit.pricing
   const giftCost = pricing?.giftCost ?? 0
-  const wholesaleOf = (part: KitBuilderPart, choice: PartChoice) => variantOf(part, choice)?.wholesale ?? part.wholesale ?? 0
+  const wholesaleOf = (part: KitBuilderPart, item: KitItem | undefined) =>
+    (item ? variantOf(part, item)?.wholesale : part.variants?.[0]?.wholesale) ?? part.wholesale ?? 0
   /** Prix de la pièce prise seule */
-  const priceOf = (part: KitBuilderPart, choice: PartChoice) =>
-    pricing ? wholesaleOf(part, choice) + giftCost + pricing.baseProfit : variantOf(part, choice)?.price ?? part.price
+  const priceOf = (part: KitBuilderPart, item: KitItem | undefined) =>
+    pricing ? wholesaleOf(part, item) + giftCost + pricing.baseProfit : (item ? variantOf(part, item)?.price : part.variants?.[0]?.price) ?? part.price
   /** Économie par pièce ajoutée (le cadeau et le bénéfice de base ne sont comptés qu'une fois) */
   const perExtraSaving = pricing ? Math.max(0, giftCost + pricing.baseProfit - pricing.extraProfit) : 0
   const hexOf = (key: string, colorId: string) =>
     kit.hexes?.[key]?.[colorId] ?? colors.find((c) => c.id === colorId)?.hex ?? '#888888'
   const colorName = (id: string) => colors.find((c) => c.id === id)?.name ?? id
-
-  const picked = parts.filter((p) => choices[p.id])
-  const subtotal = picked.reduce((s, p) => s + priceOf(p, choices[p.id]), 0)
-  const discountFor = (n: number) =>
-    pricing ? Math.max(0, n - 1) * perExtraSaving : Number(kit.discounts?.[String(n)] ?? 0) || 0
-  const discount = Math.min(discountFor(picked.length), subtotal)
-  const kitTotal = subtotal - discount
-  // Incitation : remise supplémentaire si le client ajoute une pièce
-  const nextDiscount = picked.length < parts.length ? discountFor(picked.length + 1) - discount : 0
-
-  const setPart = (partId: string, choice: PartChoice) => {
-    if (!choice && choices[partId]) setLastColor((l) => ({ ...l, [partId]: choices[partId]!.colorId }))
-    setChoices((c) => ({ ...c, [partId]: choice }))
-    setView('after')
+  /** Vraie photo de la pièce dans cette couleur (variante d'abord) */
+  const photoOf = (part: KitBuilderPart, item: KitItem | undefined, colorId = item?.colorId ?? '') => {
+    const v = variantOf(part, item)
+    const idx = v?.colorPhotos?.[colorId] ?? part.colorPhotos?.[colorId] ?? v?.photo ?? part.photo
+    return idx != null && idx >= 0 ? photos[idx] : undefined
   }
 
-  // Aperçu
-  const previewDos = choices.dos ? hexOf('dos', choices.dos.colorId) : null
-  const previewSersou = choices.sersou ? hexOf('sersou', choices.sersou.colorId) : null
-  const casePart = parts.find((p) => p.id === 'antichoc')
-  const caseChoice = choices.antichoc
-  const caseVariant = casePart && caseChoice ? variantOf(casePart, caseChoice) : undefined
-  const previewCase = caseChoice
-    ? { hex: hexOf(caseVariant?.id ?? 'antichoc', caseChoice.colorId), look: caseVariant?.look ?? 'silicone' }
-    : null
-
-  // Panier : une ligne par pièce ; la remise du kit est déduite de la pièce la plus chère (prix ronds pour l'admin)
-  const cart: CartItem[] = useMemo(() => {
-    if (!modelId || picked.length === 0) return []
-    const prices = picked.map((p) => priceOf(p, choices[p.id]))
+  // Toutes les pièces choisies, dans l'ordre des pièces
+  const picked = parts.flatMap((p) => (items[p.id] ?? []).map((it) => ({ part: p, item: it })))
+  const count = picked.length
+  const subtotal = picked.reduce((s, x) => s + priceOf(x.part, x.item), 0)
+  const discountFor = (n: number) =>
+    pricing ? Math.max(0, n - 1) * perExtraSaving : Number(kit.discounts?.[String(Math.min(n, parts.length))] ?? 0) || 0
+  const discount = Math.min(discountFor(count), subtotal)
+  const kitTotal = subtotal - discount
+  // Prix réel de chaque pièce dans le kit : la plus chère porte le bénéfice de base (+ cadeau),
+  // les autres leur prix de gros + le bénéfice par pièce en plus. La somme = prix final.
+  const allocated = (() => {
+    const prices = picked.map((x) => priceOf(x.part, x.item))
     const top = prices.indexOf(Math.max(...prices))
-    // Avec pricing : la pièce la plus chère porte le bénéfice de base + le cadeau, les autres prix de gros + bénéfice en plus
-    const shares = prices.map((_, i) => (pricing ? (i === top ? 0 : perExtraSaving) : i === top ? discount : 0))
+    return prices.map((p, i) => (pricing ? (i === top ? p : p - perExtraSaving) : i === top ? p - discount : p))
+  })()
+
+  const touch = (partId: string, uid: number) => {
+    setFocus((f) => ({ ...f, [partId]: uid }))
+    setView('after')
+  }
+  const addItem = (part: KitBuilderPart, variantId?: string) => {
+    const list = items[part.id] ?? []
+    if (list.length >= MAX_PER_PART) return
+    const last = list[list.length - 1]
+    const it = newItem(last?.colorId ?? defaultColor, variantId ?? (part.variants?.length ? last?.variantId ?? part.variants[0].id : undefined))
+    setItems((s) => ({ ...s, [part.id]: [...(s[part.id] ?? []), it] }))
+    touch(part.id, it.uid)
+  }
+  const updateItem = (partId: string, uid: number, patch: Partial<KitItem>) => {
+    setItems((s) => ({ ...s, [partId]: (s[partId] ?? []).map((it) => (it.uid === uid ? { ...it, ...patch } : it)) }))
+    touch(partId, uid)
+  }
+  const removeItem = (partId: string, uid: number) => {
+    setItems((s) => ({ ...s, [partId]: (s[partId] ?? []).filter((it) => it.uid !== uid) }))
+    setView('after')
+  }
+  const focusedItem = (partId: string) => {
+    const list = items[partId] ?? []
+    return list.find((it) => it.uid === focus[partId]) ?? list[list.length - 1]
+  }
+
+  // Aperçu : l'exemplaire en cours de chaque pièce
+  const dosItem = focusedItem('dos')
+  const sersouItem = focusedItem('sersou')
+  const casePart = parts.find((p) => p.id === 'antichoc')
+  const caseItem = focusedItem('antichoc')
+  const caseVariant = casePart && caseItem ? variantOf(casePart, caseItem) : undefined
+  const previewDos = dosItem ? hexOf('dos', dosItem.colorId) : null
+  const previewSersou = sersouItem ? hexOf('sersou', sersouItem.colorId) : null
+  const previewCase = caseItem ? { hex: hexOf(caseVariant?.id ?? 'antichoc', caseItem.colorId), look: caseVariant?.look ?? 'silicone' } : null
+
+  // Panier : une ligne par pièce ; avec pricing, la pièce la plus chère porte le bénéfice de base + le cadeau,
+  // les autres leur prix de gros + le bénéfice par pièce en plus (prix ronds pour l'admin)
+  const itemsKey = JSON.stringify(items)
+  const cart: CartItem[] = useMemo(() => {
+    if (!modelId || count === 0) return []
     const base = { ...product, description: '', photoGallery: undefined, landing: { designs: colors } }
-    const items: CartItem[] = picked.map((p, i) => {
-      const choice = choices[p.id]!
-      const v = variantOf(p, choice)
+    const out: CartItem[] = picked.map(({ part, item }, i) => {
+      const v = variantOf(part, item)
       return {
         antichoc: {
           ...base,
-          id: `${product.id}--${v?.id ?? p.id}`,
-          name: v?.orderName ?? p.orderName,
-          price: priceOf(p, choice) - shares[i],
-          wholesalePrice: wholesaleOf(p, choice),
+          id: `${product.id}--${v?.id ?? part.id}`,
+          name: v?.orderName ?? part.orderName,
+          price: allocated[i],
+          wholesalePrice: wholesaleOf(part, item),
         },
         selectedPhoneId: modelId,
-        selectedColorId: choice.colorId,
+        selectedColorId: item.colorId,
       }
     })
     // Cadeau : garde l'id de l'incassable pour que le confirmateur le reconnaisse
     if (kit.gift) {
-      items.push({
+      out.push({
         antichoc: { ...getScreenProtectorUpsell(), name: kit.gift, price: 0, wholesalePrice: giftCost },
         isUpsell: true,
         selectedPhoneId: modelId,
       })
     }
-    return items
+    return out
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [modelId, JSON.stringify(choices), discount, product, colors])
+  }, [modelId, itemsKey, discount, product, colors])
   const form = useCheckoutForm(cart)
 
   const formRef = useRef<HTMLElement>(null)
@@ -382,7 +467,7 @@ export function KitBuilderLanding({ product, title }: Props) {
     try {
       trackAddToCart(product.name, [product.id], kitTotal, 'DZD')
       trackTikTokAddToCart(product.name, [product.id], kitTotal, 'DZD')
-      trackInitiateCheckout(kitTotal, 'DZD', picked.length)
+      trackInitiateCheckout(kitTotal, 'DZD', count)
       trackTikTokInitiateCheckout(kitTotal, 'DZD', [product.id])
     } catch {
       // ignore pixel errors
@@ -392,7 +477,7 @@ export function KitBuilderLanding({ product, title }: Props) {
   const phoneValid = /^0[567]\d{8}$/.test(form.phone.replace(/[\s.-]/g, '').replace(/^\+?213/, '0'))
   const errors = {
     model: !modelId,
-    parts: picked.length === 0 || picked.some((p) => !colorOrderable(choices[p.id]!.colorId)),
+    parts: count === 0 || picked.some((x) => !colorOrderable(x.item.colorId)),
     name: !form.name.trim(),
     phone: !phoneValid,
     wilaya: !form.wilaya,
@@ -442,37 +527,83 @@ export function KitBuilderLanding({ product, title }: Props) {
     .filter(([q, a]) => q && a)
     .map(([q, ...a]) => ({ q, a: a.join(' | ') }))
   const features = (landing.benefits ?? []).map(parseLandingBenefit).filter((f): f is NonNullable<typeof f> => f != null)
-  const fullKitPrice = parts.reduce((s, p) => s + (p.variants?.[0]?.price ?? p.price), 0) - discountFor(parts.length)
+  // Galerie : les photos d'ensemble (pas les photos par couleur)
+  const colorPhotoIdx = new Set(
+    parts.flatMap((p) => [...Object.values(p.colorPhotos ?? {}), ...(p.variants ?? []).flatMap((v) => Object.values(v.colorPhotos ?? {}))]),
+  )
+  const galleryPhotos = photos.filter((_, i) => !colorPhotoIdx.has(i))
 
-  const summaryLines = picked.map((p) => {
-    const choice = choices[p.id]!
-    const v = variantOf(p, choice)
-    return { key: p.id, label: `${p.icon ?? ''} ${p.label}${v ? ` · ${v.label}` : ''} · ${colorName(choice.colorId)}`, price: priceOf(p, choice) }
-  })
+  /** Lignes du récapitulatif : pièces identiques (même variante + couleur) regroupées avec ×N */
+  const summaryLines = useMemo(() => {
+    const map = new Map<string, { label: string; qty: number; price: number }>()
+    picked.forEach(({ part, item }, i) => {
+      const v = variantOf(part, item)
+      const key = `${part.id}|${v?.id ?? ''}|${item.colorId}`
+      const cur = map.get(key)
+      const price = allocated[i]
+      if (cur) {
+        cur.qty++
+        cur.price += price
+      } else {
+        map.set(key, { label: `${part.icon ?? ''} ${part.label}${v ? ` ${v.label}` : ''} · ${colorName(item.colorId)}`, qty: 1, price })
+      }
+    })
+    return [...map.entries()].map(([key, l]) => ({ key, ...l }))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [itemsKey, colors])
 
-  /** Pastilles de couleur d'une pièce (teinte propre à la pièce / variante). */
-  const swatches = (part: KitBuilderPart, choice: PartChoice) => {
-    const key = variantOf(part, choice)?.id ?? part.id
+  const priceLines = (
+    <>
+      {summaryLines.length === 0 && <p className="text-red-500 font-semibold">{T.nothing}</p>}
+      {summaryLines.map((l) => (
+        <div key={l.key} className="flex justify-between gap-2">
+          <span className="truncate">
+            {l.label}
+            {l.qty > 1 && <b> ×{l.qty}</b>}
+          </span>
+          <span className="shrink-0">{fmt(l.price)}</span>
+        </div>
+      ))}
+      {kit.gift && count > 0 && (
+        <div className="flex justify-between gap-2 font-semibold" style={{ color: accent }}>
+          <span className="truncate">🎁 {kit.gift}</span>
+          <span className="shrink-0">{T.free}</span>
+        </div>
+      )}
+    </>
+  )
+
+  /** Choix de couleur : vraie photo de la pièce dans chaque couleur (sinon pastille). */
+  const colorPicker = (part: KitBuilderPart, item: KitItem) => {
+    const key = variantOf(part, item)?.id ?? part.id
     return (
-      <div className="flex gap-3 mt-3">
+      <div className="grid grid-cols-4 gap-2 mt-2">
         {colors.map((c) => {
-          const on = choice?.colorId === c.id
+          const on = item.colorId === c.id
           const ok = colorOrderable(c.id)
+          const photo = photoOf(part, item, c.id)
+          const hex = hexOf(key, c.id)
           return (
             <button
               key={c.id}
               type="button"
               disabled={!ok}
-              onClick={() => setPart(part.id, { ...(choice ?? {}), colorId: c.id })}
-              className={`flex flex-col items-center gap-1 ${ok ? '' : 'opacity-30 cursor-not-allowed'}`}
+              onClick={(e) => { e.stopPropagation(); updateItem(part.id, item.uid, { colorId: c.id }) }}
+              className={`rounded-xl overflow-hidden border-2 transition-all bg-[var(--lp-surface-2)] ${
+                on ? 'border-[var(--lp-accent)] ring-2 ring-[var(--lp-accent)]/40' : ok ? 'border-[var(--lp-border-strong)]' : 'border-[var(--lp-border)] opacity-30 cursor-not-allowed'
+              }`}
               aria-label={`${part.label} ${c.name}`}
               aria-pressed={on}
             >
-              <span
-                className={`w-10 h-10 rounded-full border-2 transition-all ${on ? 'border-[var(--lp-text)] ring-4 ring-[var(--lp-accent)]/40 scale-110' : 'border-[var(--lp-border-strong)]'}`}
-                style={{ background: `linear-gradient(145deg, ${shade(hexOf(key, c.id), 0.25)}, ${hexOf(key, c.id)} 60%, ${shade(hexOf(key, c.id), -0.2)})` }}
-              />
-              <span className={`text-[11px] font-semibold ${on ? 'text-[var(--lp-text)]' : 'text-[var(--lp-muted)]'}`}>{c.name}</span>
+              {photo ? (
+                <img src={photo} alt="" loading="lazy" className="w-full aspect-[3/5] object-cover" />
+              ) : (
+                <span className="block w-full aspect-[3/5]" style={{ background: `linear-gradient(145deg, ${shade(hex, 0.25)}, ${hex} 60%, ${shade(hex, -0.2)})` }} />
+              )}
+              <span className="flex items-center justify-center gap-1 py-1 text-[11px] font-bold">
+                <span className="w-2.5 h-2.5 rounded-full border border-white/40" style={{ backgroundColor: hex }} />
+                {c.name}
+              </span>
             </button>
           )
         })}
@@ -489,6 +620,10 @@ export function KitBuilderLanding({ product, title }: Props) {
         </div>
       ))}
     </div>
+  )
+
+  const stepBadge = (n: number) => (
+    <span className="inline-flex w-6 h-6 items-center justify-center rounded-full text-white text-sm me-2" style={{ backgroundColor: accent }}>{n}</span>
   )
 
   return (
@@ -533,31 +668,35 @@ export function KitBuilderLanding({ product, title }: Props) {
         <section ref={configRef} className="mt-6 scroll-mt-2">
           {/* Aperçu collant : reste visible pendant les choix */}
           <div className="sticky top-0 z-30 -mx-4 px-4 pt-2 pb-3 bg-[#0b0b0f]/95 border-b border-[var(--lp-border)]">
-            <div className="relative rounded-3xl bg-[var(--lp-surface)] border border-[var(--lp-border)] overflow-hidden">
+            <div className="relative rounded-3xl border border-[var(--lp-border)] overflow-hidden bg-[var(--lp-surface)]">
               <div
-                className="h-[24vh] min-h-[160px] max-h-[260px] pt-11 pb-1 px-3 flex justify-center"
-                style={{ background: `radial-gradient(60% 70% at 50% 45%, ${accent}33, transparent 70%)` }}
+                className="h-[31vh] min-h-[200px] max-h-[320px] pt-10 pb-1 px-3 flex justify-center"
+                style={{ background: `radial-gradient(70% 80% at 50% 40%, ${accent}30, #121219 60%, #0b0b0f 100%)` }}
               >
                 <PhonePreview dos={previewDos} sersou={previewSersou} antichoc={previewCase} before={view === 'before'} />
               </div>
-              {/* Vue éclatée : chaque pièce choisie, avec sa couleur */}
+              {/* Vraies photos des pièces affichées dans l'aperçu */}
               <div className="grid grid-cols-3 gap-1.5 p-2 border-t border-[var(--lp-border)]">
                 {parts.map((p) => {
-                  const c = choices[p.id]
+                  const it = focusedItem(p.id)
+                  const n = (items[p.id] ?? []).length
+                  const photo = it ? photoOf(p, it) : undefined
                   return (
-                    <div key={p.id} className={`flex items-center gap-1.5 rounded-xl px-1.5 py-1 bg-black/30 ${c ? '' : 'opacity-40'}`}>
-                      <div className="w-5 h-9 shrink-0">
-                        {c ? (
-                          <PhonePreview dos={previewDos} sersou={previewSersou} antichoc={previewCase} only={p.id as 'dos' | 'sersou' | 'antichoc'} />
-                        ) : (
-                          <span className="flex w-full h-full items-center justify-center text-xs">✕</span>
-                        )}
-                      </div>
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => photo && setZoomPhoto(photo)}
+                      className={`flex items-center gap-1.5 rounded-xl p-1 bg-black/30 text-start ${it ? '' : 'opacity-40'}`}
+                    >
+                      <span className="relative w-8 h-11 shrink-0 rounded-lg overflow-hidden bg-[var(--lp-surface-2)]">
+                        {photo ? <img src={photo} alt="" className="w-full h-full object-cover" /> : <span className="flex w-full h-full items-center justify-center text-xs">✕</span>}
+                        {n > 1 && <span className="absolute bottom-0 inset-x-0 text-[9px] font-extrabold text-center text-white bg-black/60">×{n}</span>}
+                      </span>
                       <span className="text-[10px] font-bold leading-tight min-w-0">
                         {p.label}
-                        <span className="block font-semibold text-[var(--lp-muted)] truncate">{c ? colorName(c.colorId) : T.without}</span>
+                        <span className="block font-semibold text-[var(--lp-muted)] truncate">{it ? colorName(it.colorId) : T.without}</span>
                       </span>
-                    </div>
+                    </button>
                   )
                 })}
               </div>
@@ -575,8 +714,7 @@ export function KitBuilderLanding({ product, title }: Props) {
                 ))}
               </div>
               <span className="absolute top-3 end-3 px-3 py-1 rounded-full bg-black/70 text-white text-sm font-extrabold">
-                {discount > 0 && <span className="text-[11px] font-semibold line-through text-white/60 me-1.5">{fmt(subtotal)}</span>}
-                {picked.length ? fmt(kitTotal) : '—'}
+                {count ? fmt(kitTotal) : '—'}
               </span>
             </div>
           </div>
@@ -584,7 +722,7 @@ export function KitBuilderLanding({ product, title }: Props) {
           {/* 1. Modèle */}
           <div className="mt-5" data-invalid={err('model')}>
             <p className={`font-extrabold mb-2 ${err('model') ? 'text-red-500' : ''}`}>
-              <span className="inline-flex w-6 h-6 items-center justify-center rounded-full text-white text-sm me-2" style={{ backgroundColor: accent }}>1</span>
+              {stepBadge(1)}
               {T.model}
             </p>
             <div className="grid grid-cols-2 gap-2" dir="ltr">
@@ -616,74 +754,112 @@ export function KitBuilderLanding({ product, title }: Props) {
             </div>
           )}
 
-          {/* 2..n. Pièces */}
+          {/* 2..n. Pièces : 0, 1 ou plusieurs exemplaires, chacun avec sa couleur (et sa variante) */}
           {parts.map((part, idx) => {
-            const choice = choices[part.id]
-            const on = !!choice
-            const v = variantOf(part, choice)
-            const photoIdx = v?.photo ?? part.photo
-            const photo = photoIdx != null && photoIdx >= 0 ? photos[photoIdx] : undefined
-            const options: { id: string | null; label: string; price?: number }[] = part.variants?.length
-              ? [{ id: null, label: T.without }, ...part.variants.map((x) => ({ id: x.id, label: x.label, price: x.price ?? part.price }))]
-              : [{ id: null, label: T.without }, { id: 'on', label: T.with, price: part.price }]
+            const list = items[part.id] ?? []
+            const on = list.length > 0
+            const addOptions: { id?: string; label: string }[] = part.variants?.length
+              ? part.variants.map((v) => ({ id: v.id, label: v.label }))
+              : [{ label: part.label }]
             return (
               <div
                 key={part.id}
-                className={`mt-5 rounded-3xl border-2 transition-colors overflow-hidden ${on ? 'border-[var(--lp-accent)]/70 bg-[var(--lp-surface)]' : 'border-[var(--lp-border)] bg-[var(--lp-surface)]/60'}`}
+                className={`mt-5 rounded-3xl border-2 transition-colors ${on ? 'border-[var(--lp-accent)]/70 bg-[var(--lp-surface)]' : 'border-[var(--lp-border)] bg-[var(--lp-surface)]/60'}`}
               >
-                {photo && (
-                  <button type="button" onClick={() => setZoomPhoto(photo)} className="block w-full relative">
-                    <img src={photo} alt={part.label} loading="lazy" className={`w-full aspect-[2/1] object-cover transition-opacity ${on ? '' : 'opacity-40 grayscale'}`} />
-                    <span className="absolute bottom-2 start-2 px-2 py-0.5 rounded-full bg-black/60 text-white text-[11px] font-semibold">🔍 {T.realPhotos}</span>
-                  </button>
-                )}
                 <div className="p-4">
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <p className="font-extrabold text-lg">
-                        <span className="inline-flex w-6 h-6 items-center justify-center rounded-full text-white text-sm me-2" style={{ backgroundColor: accent }}>{idx + 2}</span>
+                        {stepBadge(idx + 2)}
                         {part.icon} {part.label}
+                        {list.length > 1 && <span className="ms-1" style={{ color: accent }}>×{list.length}</span>}
                       </p>
-                      {(v?.desc || part.desc) && <p className="text-sm text-[var(--lp-muted)] mt-1 leading-relaxed">{v?.desc ?? part.desc}</p>}
+                      {part.desc && <p className="text-sm text-[var(--lp-muted)] mt-1 leading-relaxed">{part.desc}</p>}
                     </div>
-                    <span className="shrink-0 font-extrabold" style={{ color: on ? accent : undefined }}>
-                      {on ? `+${fmt(priceOf(part, choice))}` : fmt(0)}
+                    <span className="shrink-0 text-end leading-tight">
+                      <span className="block font-extrabold" style={{ color: on ? accent : undefined }}>{fmt(priceOf(part, list[0]))}</span>
+                      <span className="block text-[11px] text-[var(--lp-muted)]">{T.alone}</span>
                     </span>
                   </div>
 
-                  <div className={`grid gap-2 mt-3 ${options.length > 2 ? 'grid-cols-3' : 'grid-cols-2'}`}>
-                    {options.map((o) => {
-                      const active = o.id === null ? !on : part.variants?.length ? choice?.variantId === o.id : on
-                      return (
+                  {/* Aucun exemplaire : « بلا » + boutons pour ajouter */}
+                  {!on && (
+                    <div className={`grid gap-2 mt-3 ${addOptions.length > 1 ? 'grid-cols-3' : 'grid-cols-2'}`}>
+                      <span className="px-2 py-2.5 rounded-xl border-2 border-[var(--lp-accent)] bg-[var(--lp-accent)]/15 text-sm font-bold text-center">✕ {T.without}</span>
+                      {addOptions.map((o) => (
                         <button
-                          key={o.id ?? 'none'}
+                          key={o.id ?? 'on'}
                           type="button"
-                          onClick={() =>
-                            setPart(
-                              part.id,
-                              o.id === null
-                                ? null
-                                : { colorId: choice?.colorId ?? lastColor[part.id] ?? defaultColor, variantId: part.variants?.length ? o.id : undefined },
-                            )
-                          }
-                          className={`px-2 py-2.5 rounded-xl border-2 text-sm font-bold leading-tight transition-colors ${
-                            active ? 'border-[var(--lp-accent)] bg-[var(--lp-accent)]/15' : 'border-[var(--lp-border-strong)] bg-[var(--lp-surface-2)]'
-                          }`}
+                          onClick={() => addItem(part, o.id)}
+                          className="px-2 py-2.5 rounded-xl border-2 border-[var(--lp-border-strong)] bg-[var(--lp-surface-2)] text-sm font-bold"
                         >
-                          {o.id === null ? '✕ ' : '✓ '}
-                          {o.label}
-                          {o.price != null && <span className="block text-xs font-semibold text-[var(--lp-muted)] mt-0.5">{fmt(o.price)}</span>}
+                          + {o.label}
                         </button>
-                      )
-                    })}
-                  </div>
+                      ))}
+                    </div>
+                  )}
 
-                  {on && (
-                    <div className="mt-1">
-                      <p className="text-sm font-semibold mt-3 text-[var(--lp-muted)]">
-                        {T.color} : <span className="text-[var(--lp-text)]">{colorName(choice!.colorId)}</span>
-                      </p>
-                      {swatches(part, choice)}
+                  {/* Exemplaires choisis */}
+                  {list.map((item, i) => {
+                    const v = variantOf(part, item)
+                    const focused = focusedItem(part.id)?.uid === item.uid
+                    return (
+                      <div
+                        key={item.uid}
+                        onClick={() => touch(part.id, item.uid)}
+                        className={`mt-3 rounded-2xl p-3 border ${focused && list.length > 1 ? 'border-[var(--lp-accent)]/60 bg-[var(--lp-accent)]/5' : 'border-[var(--lp-border-strong)] bg-[var(--lp-surface-2)]/50'}`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="text-sm font-extrabold">
+                            {part.label}
+                            {list.length > 1 ? ` ${i + 1}` : ''}
+                            {v && <span className="font-semibold text-[var(--lp-muted)]"> · {v.label}</span>}
+                            <span className="font-semibold text-[var(--lp-muted)]"> · {colorName(item.colorId)}</span>
+                          </p>
+                          <button
+                            type="button"
+                            onClick={(e) => { e.stopPropagation(); removeItem(part.id, item.uid) }}
+                            className="shrink-0 px-2.5 py-1 rounded-lg border border-[var(--lp-border-strong)] text-xs font-bold text-[var(--lp-muted)]"
+                          >
+                            ✕ {T.remove}
+                          </button>
+                        </div>
+                        {part.variants?.length ? (
+                          <div className="grid grid-cols-2 gap-2 mt-2">
+                            {part.variants.map((pv) => (
+                              <button
+                                key={pv.id}
+                                type="button"
+                                onClick={(e) => { e.stopPropagation(); updateItem(part.id, item.uid, { variantId: pv.id }) }}
+                                className={`px-2 py-2 rounded-xl border-2 text-sm font-bold leading-tight ${
+                                  item.variantId === pv.id ? 'border-[var(--lp-accent)] bg-[var(--lp-accent)]/15' : 'border-[var(--lp-border-strong)] bg-[var(--lp-surface)]'
+                                }`}
+                              >
+                                {pv.label}
+                                <span className="block text-[11px] font-semibold text-[var(--lp-muted)]">{fmt(priceOf(part, { ...item, variantId: pv.id }))}</span>
+                              </button>
+                            ))}
+                          </div>
+                        ) : null}
+                        {v?.desc && <p className="text-xs text-[var(--lp-muted)] mt-2 leading-relaxed">{v.desc}</p>}
+                        {colorPicker(part, item)}
+                      </div>
+                    )
+                  })}
+
+                  {on && list.length < MAX_PER_PART && (
+                    <div className={`grid gap-2 mt-3 ${addOptions.length > 1 ? 'grid-cols-2' : 'grid-cols-1'}`}>
+                      {addOptions.map((o) => (
+                        <button
+                          key={o.id ?? 'more'}
+                          type="button"
+                          onClick={() => addItem(part, o.id)}
+                          className="px-2 py-2.5 rounded-xl border-2 border-dashed border-[var(--lp-border-strong)] text-sm font-bold"
+                        >
+                          + {T.add} {o.label}
+                          {perExtraSaving > 0 && <span className="block text-[11px] font-semibold text-green-500">+{fmt(priceOf(part, { uid: 0, colorId: '', variantId: o.id }) - perExtraSaving)}</span>}
+                        </button>
+                      ))}
                     </div>
                   )}
                 </div>
@@ -692,21 +868,34 @@ export function KitBuilderLanding({ product, title }: Props) {
           })}
 
           {showErrors && errors.parts && <p data-invalid="true" className="mt-3 text-sm text-red-500 font-semibold">⚠️ {T.pickPart}</p>}
-          {nextDiscount > 0 && picked.length > 0 && (
+          {perExtraSaving > 0 && (
             <p className="mt-4 p-3 rounded-2xl border-2 border-dashed text-sm font-bold text-center" style={{ borderColor: accent, backgroundColor: `${accent}14` }}>
-              💡 {T.discountHint(1, fmt(nextDiscount))}
+              💡 {T.discountHint(fmt(perExtraSaving))}
             </p>
           )}
 
-          <button
-            type="button"
-            onClick={() => scrollTo(formRef)}
-            className="lp-pulse w-full mt-5 py-4 rounded-2xl text-white font-extrabold text-lg shadow-lg"
-            style={{ backgroundColor: accent }}
-          >
-            {T.cta} · {picked.length ? fmt(kitTotal) : '—'} 👇
-          </button>
-          <p className="mt-2 text-sm text-center text-[var(--lp-muted)]">{T.codNote}</p>
+          {/* Prix final, à la fin des choix */}
+          <div className="mt-5 rounded-3xl border-2 border-[var(--lp-accent)] bg-[var(--lp-surface)] p-4">
+            <p className="font-extrabold text-lg mb-2">🧾 {T.yourKit}</p>
+            <div className="space-y-1.5 text-sm">{priceLines}</div>
+            <div className="mt-3 pt-3 border-t border-[var(--lp-border-strong)] flex items-end justify-between gap-2">
+              <span className="font-extrabold text-lg">{T.finalPrice}</span>
+              <span className="text-end leading-tight">
+                <span className="block text-3xl font-extrabold" style={{ color: accent }}>{count ? fmt(kitTotal) : '—'}</span>
+              </span>
+            </div>
+            {discount > 0 && <p className="mt-1 text-sm font-bold text-green-500">🎉 {T.saved(fmt(discount))}</p>}
+            <p className="mt-1 text-xs text-[var(--lp-muted)]">🚚 {T.shippingLater}</p>
+            <button
+              type="button"
+              onClick={() => scrollTo(formRef)}
+              className="lp-pulse w-full mt-4 py-4 rounded-2xl text-white font-extrabold text-lg shadow-lg"
+              style={{ backgroundColor: accent }}
+            >
+              {T.cta} 👇
+            </button>
+            <p className="mt-2 text-sm text-center text-[var(--lp-muted)]">{T.codNote}</p>
+          </div>
           {trustStrip}
         </section>
 
@@ -729,11 +918,11 @@ export function KitBuilderLanding({ product, title }: Props) {
         )}
 
         {/* Photos réelles */}
-        {photos.length > 0 && (
+        {galleryPhotos.length > 0 && (
           <section className="mt-10">
             <h2 className="text-2xl font-extrabold mb-4 text-center">{landing.galleryTitle || T.realPhotos}</h2>
             <div className="grid grid-cols-2 gap-2">
-              {photos.map((url, i) => (
+              {galleryPhotos.map((url, i) => (
                 <button
                   key={i}
                   type="button"
@@ -749,60 +938,17 @@ export function KitBuilderLanding({ product, title }: Props) {
 
         {/* Formulaire */}
         <section ref={formRef} className="mt-10 scroll-mt-4 p-4 sm:p-5 rounded-3xl bg-[var(--lp-surface)] border-2 border-[var(--lp-accent)]/40">
-          <h2 className="text-2xl font-extrabold text-center mb-4">{landing.offerTitle || 'اطلب الكيت تاعك'}</h2>
+          <h2 className="text-2xl font-extrabold text-center mb-4">{landing.offerTitle || T.cta}</h2>
           <form noValidate onSubmit={handleSubmit} onFocus={trackCheckoutOnce} className="space-y-4">
-            {/* Récap des choix (modifiables plus haut) */}
-            <div className="rounded-2xl bg-[var(--lp-surface-2)] p-4 space-y-2 text-sm">
-              <div className="flex items-center justify-between gap-2">
-                <p className="font-bold">{T.summary}</p>
-                <button type="button" onClick={() => scrollTo(configRef)} className="text-xs font-bold underline" style={{ color: accent }}>
-                  ✏️ بدّل
-                </button>
-              </div>
-              <div data-invalid={err('model')} className={`flex justify-between gap-2 ${err('model') ? 'text-red-500 font-bold' : ''}`}>
-                <span>📱 {T.model}</span>
-                <span dir="ltr">{modelId ? getModelName(modelId) : '⚠️'}</span>
-              </div>
-              {err('model') && (
-                <select
-                  dir="ltr"
-                  value={modelId}
-                  onChange={(e) => setModelId(e.target.value)}
-                  className={`${fieldCls(true)} text-start`}
-                >
-                  <option value="">{T.pickModel}</option>
-                  {modelIds.map((m) => (
-                    <option key={m} value={m}>{getModelName(m)}</option>
-                  ))}
-                </select>
-              )}
-              {summaryLines.length === 0 && <p className="text-red-500 font-semibold">{T.nothing}</p>}
-              {summaryLines.map((l) => (
-                <div key={l.key} className="flex justify-between gap-2">
-                  <span className="truncate">{l.label}</span>
-                  <span className="shrink-0">{fmt(l.price)}</span>
-                </div>
-              ))}
-              {discount > 0 && (
-                <div className="flex justify-between gap-2 font-bold text-green-500">
-                  <span>🎉 {T.discount}</span>
-                  <span>-{fmt(discount)}</span>
-                </div>
-              )}
-              {kit.gift && picked.length > 0 && (
-                <div className="flex justify-between gap-2 font-semibold" style={{ color: accent }}>
-                  <span className="truncate">🎁 {kit.gift}</span>
-                  <span className="shrink-0">{T.free}</span>
-                </div>
-              )}
-              <div className="flex justify-between gap-2 text-[var(--lp-muted)]">
-                <span>{T.shipping}</span>
-                <span>{form.wilaya ? fmt(form.deliveryPrice) : T.shippingTbd}</span>
-              </div>
-              <div className="flex justify-between gap-2 pt-2 border-t border-[var(--lp-border-strong)] text-base font-extrabold">
-                <span>{T.total}</span>
-                <span style={{ color: accent }}>{fmt(kitTotal + (form.wilaya ? form.deliveryPrice : 0))}</span>
-              </div>
+            <div data-invalid={err('model')}>
+              <label className={`block text-sm font-semibold mb-1 ${err('model') ? 'text-red-500' : ''}`}>📱 {T.model}</label>
+              <select dir="ltr" value={modelId} onChange={(e) => setModelId(e.target.value)} className={`${fieldCls(err('model'))} text-start`}>
+                <option value="">{T.pickModel}</option>
+                {modelIds.map((m) => (
+                  <option key={m} value={m}>{getModelName(m)}</option>
+                ))}
+              </select>
+              {errMsg(err('model'), T.pickModel)}
             </div>
 
             <div data-invalid={err('name')}>
@@ -875,6 +1021,26 @@ export function KitBuilderLanding({ product, title }: Props) {
               </div>
             )}
 
+            {/* Récapitulatif + prix final (livraison comprise), juste avant le bouton */}
+            <div className="rounded-2xl bg-[var(--lp-surface-2)] p-4 space-y-2 text-sm">
+              <div className="flex items-center justify-between gap-2">
+                <p className="font-bold">{T.summary}</p>
+                <button type="button" onClick={() => scrollTo(configRef)} className="text-xs font-bold underline" style={{ color: accent }}>
+                  {T.edit}
+                </button>
+              </div>
+              {priceLines}
+              <div className="flex justify-between gap-2 text-[var(--lp-muted)]">
+                <span>{T.shipping}</span>
+                <span>{form.wilaya ? fmt(form.deliveryPrice) : T.shippingTbd}</span>
+              </div>
+              <div className="flex items-end justify-between gap-2 pt-2 border-t border-[var(--lp-border-strong)]">
+                <span className="text-base font-extrabold">{T.finalPrice}</span>
+                <span className="text-2xl font-extrabold" style={{ color: accent }}>{fmt(kitTotal + (form.wilaya ? form.deliveryPrice : 0))}</span>
+              </div>
+            </div>
+
+            {showErrors && errors.parts && <p data-invalid="true" className="text-sm text-red-500 font-semibold">⚠️ {T.pickPart}</p>}
             {hint && <p className="text-sm text-red-500 font-semibold">{hint}</p>}
             <button
               type="submit"
@@ -917,13 +1083,13 @@ export function KitBuilderLanding({ product, title }: Props) {
         <Link to="/confidentialite" className="hover:text-[var(--lp-text)]">{T.privacy}</Link>
       </footer>
 
-      {/* Barre fixe : prix du kit en direct */}
+      {/* Barre fixe : prix final du kit en direct */}
       {!formVisible && !confirmed && (
         <div className="fixed bottom-0 inset-x-0 z-40 p-3 bg-[var(--lp-bar)] border-t border-[var(--lp-border)]">
           <div className="max-w-xl mx-auto flex items-center gap-3">
             <div className="shrink-0 leading-tight">
-              <p className="text-lg font-extrabold" style={{ color: accent }}>{picked.length ? fmt(kitTotal) : fmt(fullKitPrice)}</p>
-              {discount > 0 && <p className="text-xs text-green-500 font-bold">{T.save} {fmt(discount)}</p>}
+              <p className="text-[11px] text-[var(--lp-muted)] font-semibold">{T.finalPrice}</p>
+              <p className="text-lg font-extrabold" style={{ color: accent }}>{count ? fmt(kitTotal) : '—'}</p>
             </div>
             <button
               type="button"

@@ -162,6 +162,8 @@ export interface KitBuilderVariant {
   wholesale?: number;
   /** Index de la photo dans photoGallery (-1 = aucune) */
   photo?: number;
+  /** Vraie photo par couleur : colorPhotos[id de couleur] = index dans photoGallery */
+  colorPhotos?: Record<string, number>;
   /** Rendu de l'aperçu : 'silicone' (coque pleine) ou 'magsafe' (dos transparent, anneau MagSafe) */
   look?: 'silicone' | 'magsafe';
 }
@@ -179,6 +181,8 @@ export interface KitBuilderPart {
   /** Prix de gros (DA) */
   wholesale?: number;
   photo?: number;
+  /** Vraie photo par couleur : colorPhotos[id de couleur] = index dans photoGallery */
+  colorPhotos?: Record<string, number>;
   variants?: KitBuilderVariant[];
 }
 
