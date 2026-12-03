@@ -73,7 +73,7 @@ const T = {
   free: 'مجاناً',
   giftEvery: 'هدية مع كل طلب',
   nothing: 'ما اخترت حتى قطعة',
-  alone: 'وحدها',
+  pieces: (n: number) => (n === 1 ? 'قطعة وحدة' : n === 2 ? 'قطعتين' : `${n} قطع`),
   discountHint: (amount: string) => `كل قطعة زايدة توفّر ${amount}`,
   edit: '✏️ بدّل',
 }
@@ -88,7 +88,7 @@ interface KitItem {
 }
 
 /* ------------------------------------------------------------------ */
-/* Aperçu : dos d'un iPhone (sans logo) rendu avec les pièces choisies */
+/* Outils */
 /* ------------------------------------------------------------------ */
 
 function shade(hex: string, amount: number): string {
@@ -100,192 +100,6 @@ function shade(hex: string, amount: number): string {
   const g = f((n >> 8) & 255)
   const b = f(n & 255)
   return `#${((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1)}`
-}
-
-/** Objectif photo : bague métal, verre saphir avec reflets (dégradés uniquement, pas de filtre). */
-function Lens({ cx, cy, r, uid }: { cx: number; cy: number; r: number; uid: string }) {
-  return (
-    <g>
-      <circle cx={cx} cy={cy + 1.5} r={r + 1} fill="#000" opacity={0.35} />
-      <circle cx={cx} cy={cy} r={r} fill={`url(#${uid}-ring)`} />
-      <circle cx={cx} cy={cy} r={r * 0.8} fill="#07080c" />
-      <circle cx={cx} cy={cy} r={r * 0.66} fill={`url(#${uid}-glass)`} />
-      <circle cx={cx} cy={cy} r={r * 0.3} fill="#03040a" />
-      <circle cx={cx} cy={cy} r={r * 0.3} fill="none" stroke="#3b3f8f" strokeWidth={0.8} opacity={0.7} />
-      <ellipse cx={cx - r * 0.25} cy={cy - r * 0.3} rx={r * 0.22} ry={r * 0.13} fill="#fff" opacity={0.55} transform={`rotate(-35 ${cx} ${cy})`} />
-      <circle cx={cx + r * 0.28} cy={cy + r * 0.26} r={r * 0.07} fill="#c4b5fd" opacity={0.7} />
-    </g>
-  )
-}
-
-interface PreviewProps {
-  dos: string | null
-  sersou: string | null
-  antichoc: { hex: string; look: 'silicone' | 'magsafe' } | null
-  /** Vue « avant » : iPhone d'origine, sans aucune pièce */
-  before?: boolean
-}
-
-function PhonePreview({ dos, sersou, antichoc, before }: PreviewProps) {
-  const uid = useRef(`kp${Math.random().toString(36).slice(2, 8)}`).current
-  const showDos = !before && dos
-  const showSersou = !before && sersou
-  const showCase = !before ? antichoc : null
-  const back = showDos ? dos! : '#c7cacf'
-  const frame = showSersou ? sersou! : '#9ca3af'
-  const caseHex = showCase?.hex ?? '#000000'
-
-  // Corps du téléphone
-  const B = { x: 38, y: 24, w: 164, h: 414, r: 38 }
-  // Plateau caméra (look 18 Pro Max) : toute la largeur, ~1/3 de la hauteur
-  const plateauH = 136
-  // Fenêtre caméra de l'antichoc silicone
-  const win = { x: 48, y: 33, w: 144, h: 120, r: 26 }
-  const rr = (x: number, y: number, w: number, h: number, r: number) =>
-    `M ${x + r} ${y} H ${x + w - r} A ${r} ${r} 0 0 1 ${x + w} ${y + r} V ${y + h - r} A ${r} ${r} 0 0 1 ${x + w - r} ${y + h} H ${x + r} A ${r} ${r} 0 0 1 ${x} ${y + h - r} V ${y + r} A ${r} ${r} 0 0 1 ${x + r} ${y} Z`
-  const outer = rr(26, 12, 188, 438, 48)
-
-  return (
-    <svg viewBox="0 0 240 470" className="w-full h-full" role="img" aria-label={T.preview}>
-      <defs>
-        {/* Métal brossé du plateau et du dos */}
-        <linearGradient id={`${uid}-metal`} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor={shade(back, -0.18)} />
-          <stop offset="0.18" stopColor={shade(back, 0.3)} />
-          <stop offset="0.5" stopColor={shade(back, 0.08)} />
-          <stop offset="0.82" stopColor={shade(back, 0.28)} />
-          <stop offset="1" stopColor={shade(back, -0.22)} />
-        </linearGradient>
-        {/* Panneau mat du bas */}
-        <linearGradient id={`${uid}-matte`} x1="0" y1="0" x2="0.4" y2="1">
-          <stop offset="0" stopColor={shade(back, 0.12)} />
-          <stop offset="0.6" stopColor={back} />
-          <stop offset="1" stopColor={shade(back, -0.16)} />
-        </linearGradient>
-        <linearGradient id={`${uid}-frame`} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor={shade(frame, 0.45)} />
-          <stop offset="0.3" stopColor={frame} />
-          <stop offset="0.7" stopColor={shade(frame, -0.25)} />
-          <stop offset="1" stopColor={shade(frame, 0.3)} />
-        </linearGradient>
-        <radialGradient id={`${uid}-ring`} cx="0.35" cy="0.3" r="0.8">
-          <stop offset="0" stopColor={shade(back, 0.55)} />
-          <stop offset="0.55" stopColor={shade(back, -0.05)} />
-          <stop offset="1" stopColor={shade(back, -0.45)} />
-        </radialGradient>
-        <radialGradient id={`${uid}-glass`} cx="0.4" cy="0.35" r="0.75">
-          <stop offset="0" stopColor="#3a3f6e" />
-          <stop offset="0.45" stopColor="#15172e" />
-          <stop offset="1" stopColor="#05060d" />
-        </radialGradient>
-        <radialGradient id={`${uid}-flash`} cx="0.45" cy="0.4" r="0.7">
-          <stop offset="0" stopColor="#fffbeb" />
-          <stop offset="0.6" stopColor="#fde68a" />
-          <stop offset="1" stopColor="#b45309" />
-        </radialGradient>
-        <linearGradient id={`${uid}-silicone`} x1="0" y1="0" x2="0.5" y2="1">
-          <stop offset="0" stopColor={shade(caseHex, 0.14)} />
-          <stop offset="0.55" stopColor={caseHex} />
-          <stop offset="1" stopColor={shade(caseHex, -0.2)} />
-        </linearGradient>
-        <linearGradient id={`${uid}-bumper`} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor={shade(caseHex, 0.25)} />
-          <stop offset="0.5" stopColor={caseHex} />
-          <stop offset="1" stopColor={shade(caseHex, -0.2)} />
-        </linearGradient>
-        <linearGradient id={`${uid}-sheen`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#fff" stopOpacity="0.22" />
-          <stop offset="0.35" stopColor="#fff" stopOpacity="0.04" />
-          <stop offset="0.65" stopColor="#fff" stopOpacity="0" />
-          <stop offset="1" stopColor="#000" stopOpacity="0.16" />
-        </linearGradient>
-        <radialGradient id={`${uid}-shadow`} cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0" stopColor="#000" stopOpacity="0.55" />
-          <stop offset="1" stopColor="#000" stopOpacity="0" />
-        </radialGradient>
-        <clipPath id={`${uid}-body`}>
-          <rect x={B.x} y={B.y} width={B.w} height={B.h} rx={B.r} />
-        </clipPath>
-      </defs>
-
-      {/* Ombre au sol (dégradé, pas de flou : évite les zones noires sur iPhone) */}
-      <ellipse cx="120" cy="456" rx="96" ry="10" fill={`url(#${uid}-shadow)`} />
-
-      {/* Dos */}
-      <g clipPath={`url(#${uid}-body)`}>
-        {showDos ? (
-          <g>
-            {/* Coque métal + plateau caméra pleine largeur */}
-            <rect x={B.x} y={B.y} width={B.w} height={B.h} fill={`url(#${uid}-metal)`} />
-            {/* Panneau mat du bas, légèrement en retrait */}
-            <rect x={B.x + 8} y={B.y + plateauH + 8} width={B.w - 16} height={B.h - plateauH - 16} rx={30} fill={`url(#${uid}-matte)`} />
-            <rect x={B.x + 8} y={B.y + plateauH + 8} width={B.w - 16} height={4} fill="#000" opacity={0.18} />
-            {/* Arête du plateau */}
-            <rect x={B.x} y={B.y + plateauH} width={B.w} height={1.5} fill="#fff" opacity={0.35} />
-            <Lens cx={80} cy={64} r={22} uid={uid} />
-            <Lens cx={80} cy={116} r={22} uid={uid} />
-            <Lens cx={127} cy={90} r={22} uid={uid} />
-            <circle cx={176} cy={58} r={8.5} fill={`url(#${uid}-flash)`} stroke={shade(back, -0.3)} strokeWidth={1.2} />
-            <circle cx={176} cy={88} r={2.2} fill="#111" opacity={0.7} />
-            <circle cx={176} cy={118} r={9} fill="#0b0b10" stroke={shade(back, -0.3)} strokeWidth={1.2} />
-            <circle cx={174} cy={116} r={2.5} fill="#fff" opacity={0.25} />
-          </g>
-        ) : (
-          // iPhone d'origine : verre dépoli gris + petit bloc caméra carré
-          <g>
-            <rect x={B.x} y={B.y} width={B.w} height={B.h} fill={`url(#${uid}-matte)`} />
-            <rect x={48} y={34} width={96} height={96} rx={26} fill={shade(back, 0.15)} stroke={shade(back, -0.2)} strokeWidth={1.5} />
-            <Lens cx={72} cy={58} r={16} uid={uid} />
-            <Lens cx={72} cy={106} r={16} uid={uid} />
-            <Lens cx={118} cy={82} r={16} uid={uid} />
-            <circle cx={120} cy={50} r={5} fill={`url(#${uid}-flash)`} />
-          </g>
-        )}
-        <rect x={B.x} y={B.y} width={B.w} height={B.h} fill={`url(#${uid}-sheen)`} />
-      </g>
-
-      {/* Tranche : sersou (cadre métal) ou bord d'origine */}
-      <rect x={B.x} y={B.y} width={B.w} height={B.h} rx={B.r} fill="none" stroke={`url(#${uid}-frame)`} strokeWidth={showSersou ? 8 : 3.5} />
-      {showSersou && (
-        <>
-          <rect x={B.x + 4.5} y={B.y + 4.5} width={B.w - 9} height={B.h - 9} rx={B.r - 4} fill="none" stroke="#fff" strokeOpacity={0.25} strokeWidth={1} />
-          <rect x={B.x + B.w + 3} y={128} width={4} height={50} rx={2} fill={`url(#${uid}-frame)`} />
-          <rect x={B.x - 7} y={108} width={4} height={26} rx={2} fill={`url(#${uid}-frame)`} />
-          <rect x={B.x - 7} y={146} width={4} height={40} rx={2} fill={`url(#${uid}-frame)`} />
-          <rect x={B.x - 7} y={194} width={4} height={40} rx={2} fill={`url(#${uid}-frame)`} />
-        </>
-      )}
-
-      {/* Antichoc silicone : couvre le dos, grande fenêtre sur le plateau caméra */}
-      {showCase?.look === 'silicone' && (
-        <g>
-          <path fillRule="evenodd" fill={`url(#${uid}-silicone)`} d={`${outer} ${rr(win.x, win.y, win.w, win.h, win.r)}`} />
-          <path d={rr(win.x, win.y, win.w, win.h, win.r)} fill="none" stroke={shade(caseHex, -0.35)} strokeWidth={3} />
-          <path d={rr(win.x - 2, win.y - 2, win.w + 4, win.h + 4, win.r + 2)} fill="none" stroke="#fff" strokeOpacity={0.18} strokeWidth={1} />
-          <path d={outer} fill="none" stroke="#fff" strokeOpacity={0.14} strokeWidth={1.5} />
-          <rect x={213} y={124} width={5} height={56} rx={2.5} fill={shade(caseHex, -0.12)} />
-          <rect x={22} y={146} width={5} height={42} rx={2.5} fill={shade(caseHex, -0.12)} />
-          <rect x={22} y={194} width={5} height={42} rx={2.5} fill={shade(caseHex, -0.12)} />
-          <path fillRule="evenodd" d={`${outer} ${rr(win.x, win.y, win.w, win.h, win.r)}`} fill={`url(#${uid}-sheen)`} opacity={0.7} pointerEvents="none" />
-        </g>
-      )}
-
-      {/* Antichoc transparent MagSafe */}
-      {showCase?.look === 'magsafe' && (
-        <g>
-          <path d={outer} fill="#fff" opacity={0.06} />
-          <path d="M 50 170 L 120 170 L 60 430 L 40 430 Z" fill="#fff" opacity={0.08} />
-          <path d="M 140 170 L 160 170 L 100 430 L 80 430 Z" fill="#fff" opacity={0.05} />
-          <path d={outer} fill="none" stroke={`url(#${uid}-bumper)`} strokeWidth={11} />
-          <path d={rr(46, 30, 148, 124, 26)} fill="none" stroke={`url(#${uid}-bumper)`} strokeWidth={8} />
-          <rect x={26} y={150} width={188} height={9} fill={`url(#${uid}-bumper)`} />
-          <path d="M 92 344 A 58 58 0 1 1 148 344" fill="none" stroke={`url(#${uid}-bumper)`} strokeWidth={14} strokeLinecap="round" />
-          <rect x={113} y={360} width={14} height={36} rx={7} fill={`url(#${uid}-bumper)`} />
-          <path d={outer} fill="none" stroke="#fff" strokeOpacity={0.2} strokeWidth={1.2} />
-        </g>
-      )}
-    </svg>
-  )
 }
 
 /* ------------------------------------------------------------------ */
@@ -333,7 +147,6 @@ export function KitBuilderLanding({ product, title }: Props) {
   )
   // Exemplaire affiché dans l'aperçu pour chaque pièce (le dernier touché)
   const [focus, setFocus] = useState<Record<string, number>>({})
-  const [view, setView] = useState<'after' | 'before'>('after')
   const [zoomPhoto, setZoomPhoto] = useState<string | null>(null)
 
   const colorOrderable = (colorId: string) =>
@@ -379,7 +192,6 @@ export function KitBuilderLanding({ product, title }: Props) {
 
   const touch = (partId: string, uid: number) => {
     setFocus((f) => ({ ...f, [partId]: uid }))
-    setView('after')
   }
   const addItem = (part: KitBuilderPart, variantId?: string) => {
     const list = items[part.id] ?? []
@@ -395,22 +207,11 @@ export function KitBuilderLanding({ product, title }: Props) {
   }
   const removeItem = (partId: string, uid: number) => {
     setItems((s) => ({ ...s, [partId]: (s[partId] ?? []).filter((it) => it.uid !== uid) }))
-    setView('after')
   }
   const focusedItem = (partId: string) => {
     const list = items[partId] ?? []
     return list.find((it) => it.uid === focus[partId]) ?? list[list.length - 1]
   }
-
-  // Aperçu : l'exemplaire en cours de chaque pièce
-  const dosItem = focusedItem('dos')
-  const sersouItem = focusedItem('sersou')
-  const casePart = parts.find((p) => p.id === 'antichoc')
-  const caseItem = focusedItem('antichoc')
-  const caseVariant = casePart && caseItem ? variantOf(casePart, caseItem) : undefined
-  const previewDos = dosItem ? hexOf('dos', dosItem.colorId) : null
-  const previewSersou = sersouItem ? hexOf('sersou', sersouItem.colorId) : null
-  const previewCase = caseItem ? { hex: hexOf(caseVariant?.id ?? 'antichoc', caseItem.colorId), look: caseVariant?.look ?? 'silicone' } : null
 
   // Panier : une ligne par pièce ; avec pricing, la pièce la plus chère porte le bénéfice de base + le cadeau,
   // les autres leur prix de gros + le bénéfice par pièce en plus (prix ronds pour l'admin)
@@ -535,7 +336,7 @@ export function KitBuilderLanding({ product, title }: Props) {
 
   /** Lignes du récapitulatif : pièces identiques (même variante + couleur) regroupées avec ×N */
   const summaryLines = useMemo(() => {
-    const map = new Map<string, { label: string; qty: number; price: number }>()
+    const map = new Map<string, { label: string; part: string; color: string; photo?: string; qty: number; price: number }>()
     picked.forEach(({ part, item }, i) => {
       const v = variantOf(part, item)
       const key = `${part.id}|${v?.id ?? ''}|${item.colorId}`
@@ -545,7 +346,7 @@ export function KitBuilderLanding({ product, title }: Props) {
         cur.qty++
         cur.price += price
       } else {
-        map.set(key, { label: `${part.icon ?? ''} ${part.label}${v ? ` ${v.label}` : ''} · ${colorName(item.colorId)}`, qty: 1, price })
+        map.set(key, { label: `${part.icon ?? ''} ${part.label}${v ? ` ${v.label}` : ''} · ${colorName(item.colorId)}`, part: `${part.label}${v ? ` ${v.label}` : ''}`, color: colorName(item.colorId), photo: photoOf(part, item), qty: 1, price })
       }
     })
     return [...map.entries()].map(([key, l]) => ({ key, ...l }))
@@ -572,6 +373,32 @@ export function KitBuilderLanding({ product, title }: Props) {
       )}
     </>
   )
+
+  /** Résumé des pièces choisies, sans prix : vraie photo + nom + couleur + quantité */
+  const itemsList = (size: 'sm' | 'lg') =>
+    summaryLines.length === 0 ? (
+      <p className="text-sm text-red-500 font-semibold px-1">{T.nothing}</p>
+    ) : (
+      <div className={size === 'sm' ? 'flex gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden' : 'grid grid-cols-2 gap-2'}>
+        {summaryLines.map((l) => (
+          <button
+            key={l.key}
+            type="button"
+            onClick={() => l.photo && setZoomPhoto(l.photo)}
+            className={`flex items-center gap-2 rounded-xl bg-[var(--lp-surface-2)] border border-[var(--lp-border)] text-start ${size === 'sm' ? 'shrink-0 p-1 pe-2.5' : 'p-1.5'}`}
+          >
+            <span className={`relative shrink-0 rounded-lg overflow-hidden bg-black/30 ${size === 'sm' ? 'w-8 h-11' : 'w-12 h-16'}`}>
+              {l.photo && <img src={l.photo} alt="" className="w-full h-full object-cover" />}
+              {l.qty > 1 && <span className="absolute bottom-0 inset-x-0 text-[10px] font-extrabold text-center text-white bg-black/70">×{l.qty}</span>}
+            </span>
+            <span className={`font-bold leading-tight min-w-0 ${size === 'sm' ? 'text-[11px]' : 'text-sm'}`}>
+              {l.part}
+              <span className="block font-semibold text-[var(--lp-muted)]">{l.color}</span>
+            </span>
+          </button>
+        ))}
+      </div>
+    )
 
   /** Choix de couleur : vraie photo de la pièce dans chaque couleur (sinon pastille). */
   const colorPicker = (part: KitBuilderPart, item: KitItem) => {
@@ -666,56 +493,11 @@ export function KitBuilderLanding({ product, title }: Props) {
 
         {/* Configurateur */}
         <section ref={configRef} className="mt-6 scroll-mt-2">
-          {/* Aperçu collant : reste visible pendant les choix */}
-          <div className="sticky top-0 z-30 -mx-4 px-4 pt-2 pb-3 bg-[#0b0b0f]/95 border-b border-[var(--lp-border)]">
-            <div className="relative rounded-3xl border border-[var(--lp-border)] overflow-hidden bg-[var(--lp-surface)]">
-              <div
-                className="h-[31vh] min-h-[200px] max-h-[320px] pt-10 pb-1 px-3 flex justify-center"
-                style={{ background: `radial-gradient(70% 80% at 50% 40%, ${accent}30, #121219 60%, #0b0b0f 100%)` }}
-              >
-                <PhonePreview dos={previewDos} sersou={previewSersou} antichoc={previewCase} before={view === 'before'} />
-              </div>
-              {/* Vraies photos des pièces affichées dans l'aperçu */}
-              <div className="grid grid-cols-3 gap-1.5 p-2 border-t border-[var(--lp-border)]">
-                {parts.map((p) => {
-                  const it = focusedItem(p.id)
-                  const n = (items[p.id] ?? []).length
-                  const photo = it ? photoOf(p, it) : undefined
-                  return (
-                    <button
-                      key={p.id}
-                      type="button"
-                      onClick={() => photo && setZoomPhoto(photo)}
-                      className={`flex items-center gap-1.5 rounded-xl p-1 bg-black/30 text-start ${it ? '' : 'opacity-40'}`}
-                    >
-                      <span className="relative w-8 h-11 shrink-0 rounded-lg overflow-hidden bg-[var(--lp-surface-2)]">
-                        {photo ? <img src={photo} alt="" className="w-full h-full object-cover" /> : <span className="flex w-full h-full items-center justify-center text-xs">✕</span>}
-                        {n > 1 && <span className="absolute bottom-0 inset-x-0 text-[9px] font-extrabold text-center text-white bg-black/60">×{n}</span>}
-                      </span>
-                      <span className="text-[10px] font-bold leading-tight min-w-0">
-                        {p.label}
-                        <span className="block font-semibold text-[var(--lp-muted)] truncate">{it ? colorName(it.colorId) : T.without}</span>
-                      </span>
-                    </button>
-                  )
-                })}
-              </div>
-              <div className="absolute top-3 start-3 inline-flex rounded-full bg-black/50 p-1 text-xs font-bold">
-                {(['before', 'after'] as const).map((v) => (
-                  <button
-                    key={v}
-                    type="button"
-                    onClick={() => setView(v)}
-                    className={`px-3 py-1 rounded-full transition-colors ${view === v ? 'text-white' : 'text-white/60'}`}
-                    style={view === v ? { backgroundColor: accent } : undefined}
-                  >
-                    {v === 'before' ? T.before : T.after}
-                  </button>
-                ))}
-              </div>
-              <span className="absolute top-3 end-3 px-3 py-1 rounded-full bg-black/70 text-white text-sm font-extrabold">
-                {count ? fmt(kitTotal) : '—'}
-              </span>
+          {/* Résumé de la commande, collant : reste visible pendant les choix (sans prix) */}
+          <div className="sticky top-0 z-30 -mx-4 px-4 pt-2 pb-2 bg-[#0b0b0f]/95 border-b border-[var(--lp-border)]">
+            <div className="rounded-2xl border border-[var(--lp-border)] bg-[var(--lp-surface)] p-2">
+              <p className="text-xs font-extrabold mb-1.5 px-1">🧾 {T.summary}{count > 0 && <span className="text-[var(--lp-muted)] font-semibold"> · {T.pieces(count)}</span>}</p>
+              {itemsList('sm')}
             </div>
           </div>
 
@@ -776,10 +558,6 @@ export function KitBuilderLanding({ product, title }: Props) {
                       </p>
                       {part.desc && <p className="text-sm text-[var(--lp-muted)] mt-1 leading-relaxed">{part.desc}</p>}
                     </div>
-                    <span className="shrink-0 text-end leading-tight">
-                      <span className="block font-extrabold" style={{ color: on ? accent : undefined }}>{fmt(priceOf(part, list[0]))}</span>
-                      <span className="block text-[11px] text-[var(--lp-muted)]">{T.alone}</span>
-                    </span>
                   </div>
 
                   {/* Aucun exemplaire : « بلا » + boutons pour ajouter */}
@@ -836,7 +614,6 @@ export function KitBuilderLanding({ product, title }: Props) {
                                 }`}
                               >
                                 {pv.label}
-                                <span className="block text-[11px] font-semibold text-[var(--lp-muted)]">{fmt(priceOf(part, { ...item, variantId: pv.id }))}</span>
                               </button>
                             ))}
                           </div>
@@ -857,7 +634,6 @@ export function KitBuilderLanding({ product, title }: Props) {
                           className="px-2 py-2.5 rounded-xl border-2 border-dashed border-[var(--lp-border-strong)] text-sm font-bold"
                         >
                           + {T.add} {o.label}
-                          {perExtraSaving > 0 && <span className="block text-[11px] font-semibold text-green-500">+{fmt(priceOf(part, { uid: 0, colorId: '', variantId: o.id }) - perExtraSaving)}</span>}
                         </button>
                       ))}
                     </div>
@@ -868,24 +644,11 @@ export function KitBuilderLanding({ product, title }: Props) {
           })}
 
           {showErrors && errors.parts && <p data-invalid="true" className="mt-3 text-sm text-red-500 font-semibold">⚠️ {T.pickPart}</p>}
-          {perExtraSaving > 0 && (
-            <p className="mt-4 p-3 rounded-2xl border-2 border-dashed text-sm font-bold text-center" style={{ borderColor: accent, backgroundColor: `${accent}14` }}>
-              💡 {T.discountHint(fmt(perExtraSaving))}
-            </p>
-          )}
 
-          {/* Prix final, à la fin des choix */}
+          {/* Résumé des choix (sans prix : le prix s'affiche au moment de la commande) */}
           <div className="mt-5 rounded-3xl border-2 border-[var(--lp-accent)] bg-[var(--lp-surface)] p-4">
-            <p className="font-extrabold text-lg mb-2">🧾 {T.yourKit}</p>
-            <div className="space-y-1.5 text-sm">{priceLines}</div>
-            <div className="mt-3 pt-3 border-t border-[var(--lp-border-strong)] flex items-end justify-between gap-2">
-              <span className="font-extrabold text-lg">{T.finalPrice}</span>
-              <span className="text-end leading-tight">
-                <span className="block text-3xl font-extrabold" style={{ color: accent }}>{count ? fmt(kitTotal) : '—'}</span>
-              </span>
-            </div>
-            {discount > 0 && <p className="mt-1 text-sm font-bold text-green-500">🎉 {T.saved(fmt(discount))}</p>}
-            <p className="mt-1 text-xs text-[var(--lp-muted)]">🚚 {T.shippingLater}</p>
+            <p className="font-extrabold text-lg mb-3">🧾 {T.yourKit}</p>
+            {itemsList('lg')}
             <button
               type="button"
               onClick={() => scrollTo(formRef)}
@@ -1083,14 +846,10 @@ export function KitBuilderLanding({ product, title }: Props) {
         <Link to="/confidentialite" className="hover:text-[var(--lp-text)]">{T.privacy}</Link>
       </footer>
 
-      {/* Barre fixe : prix final du kit en direct */}
+      {/* Barre fixe : bouton de commande (le prix s'affiche dans le formulaire) */}
       {!formVisible && !confirmed && (
         <div className="fixed bottom-0 inset-x-0 z-40 p-3 bg-[var(--lp-bar)] border-t border-[var(--lp-border)]">
           <div className="max-w-xl mx-auto flex items-center gap-3">
-            <div className="shrink-0 leading-tight">
-              <p className="text-[11px] text-[var(--lp-muted)] font-semibold">{T.finalPrice}</p>
-              <p className="text-lg font-extrabold" style={{ color: accent }}>{count ? fmt(kitTotal) : '—'}</p>
-            </div>
             <button
               type="button"
               onClick={() => scrollTo(formRef)}
