@@ -49,6 +49,7 @@ const T = {
   shipping: 'التوصيل',
   shippingTbd: 'اختر الولاية',
   shippingLater: 'التوصيل يتحسب كي تختار الولاية',
+  withShipping: 'التوصيل محسوب',
   saved: (amount: string) => `وفّرت ${amount} على خاطر خذيت الكيت`,
   finalPrice: 'السعر النهائي',
   yourKit: 'الكيت تاعك',
@@ -357,12 +358,9 @@ export function KitBuilderLanding({ product, title }: Props) {
     <>
       {summaryLines.length === 0 && <p className="text-red-500 font-semibold">{T.nothing}</p>}
       {summaryLines.map((l) => (
-        <div key={l.key} className="flex justify-between gap-2">
-          <span className="truncate">
-            {l.label}
-            {l.qty > 1 && <b> ×{l.qty}</b>}
-          </span>
-          <span className="shrink-0">{fmt(l.price)}</span>
+        <div key={l.key} className="truncate">
+          {l.label}
+          {l.qty > 1 && <b> ×{l.qty}</b>}
         </div>
       ))}
       {kit.gift && count > 0 && (
@@ -793,12 +791,11 @@ export function KitBuilderLanding({ product, title }: Props) {
                 </button>
               </div>
               {priceLines}
-              <div className="flex justify-between gap-2 text-[var(--lp-muted)]">
-                <span>{T.shipping}</span>
-                <span>{form.wilaya ? fmt(form.deliveryPrice) : T.shippingTbd}</span>
-              </div>
               <div className="flex items-end justify-between gap-2 pt-2 border-t border-[var(--lp-border-strong)]">
-                <span className="text-base font-extrabold">{T.finalPrice}</span>
+                <span className="leading-tight">
+                  <span className="block text-base font-extrabold">{T.finalPrice}</span>
+                  <span className="block text-xs font-semibold text-[var(--lp-muted)]">{form.wilaya ? T.withShipping : T.shippingLater}</span>
+                </span>
                 <span className="text-2xl font-extrabold" style={{ color: accent }}>{fmt(kitTotal + (form.wilaya ? form.deliveryPrice : 0))}</span>
               </div>
             </div>
