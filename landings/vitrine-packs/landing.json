@@ -1,0 +1,29 @@
+{
+  "productId": "vitrine-packs-iphone",
+  "slug": "packs",
+  "name": "Vitrine : tous les packs iPhone",
+  "title": "كل الباكات تاع iPhone",
+  "price": 0,
+  "wholesalePrice": 0,
+  "stock": 0,
+  "photos": [],
+  "description": "",
+  "landing": {
+    "lang": "ar",
+    "theme": "dark",
+    "accentColor": "#e11d48",
+    "topBanner": "🔥 التوصيل لـ 58 ولاية · الدفع عند الاستلام",
+    "badge": "جديد 🔥",
+    "headlineHighlight": "اختار الباك اللي يعجبك",
+    "subtitle": "اختار الموديل تاع تيليفونك، شوف الباكات المتوفرة وأطلب اللي يعجبك.",
+    "collectionTitle": "اختار تيليفونك 👇",
+    "ctaText": "شوف التفاصيل واطلب",
+    "collection": [
+      "pack-look-18-commande | ظهر لوك 18 Pro Max + انتيشوك سيليكون + زجاج",
+      "look-18-pro-max-commande | انتيشوك لوك 18 Pro Max + زجاج هدية",
+      "kit-metal-pro-commande | كيت ميتال: إطار + ظهر + زجاج",
+      "pack-dos-magsafe-commande | ظهر لوك جديد + انتيشوك MagSafe + زجاج",
+      "coque-magsafe-commande | انتيشوك MagSafe + زجاج Magic HOCO Plus"
+    ]
+  }
+}

@@ -9,6 +9,7 @@ import { apiGetLandingBySlug, type LandingTemplate } from '../api'
 import { ProductDetailView } from '../components/ProductDetailView'
 import { GeneralProductLanding } from '../components/GeneralProductLanding'
 import { KitBuilderLanding } from '../components/KitBuilderLanding'
+import { CollectionLanding } from '../components/CollectionLanding'
 import { SiteHeader } from '../components/SiteHeader'
 import { SiteFooter } from '../components/SiteFooter'
 import { CheckoutStep } from '../steps/CheckoutStep'
@@ -164,6 +165,11 @@ export function ProductLandingPage() {
         onNewOrder={onNewOrder}
       />,
     )
+  }
+
+  // Page vitrine : plusieurs packs, le client choisit le sien
+  if (antichoc.landing?.collection?.length) {
+    return <CollectionLanding product={antichoc} title={title} />
   }
 
   // Configurateur de kit (ex. kit look 18 Pro Max : dos / sersou / antichoc au choix)

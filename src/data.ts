@@ -154,6 +154,15 @@ export interface ProductLandingContent {
   includes?: string[];
   /** Configurateur de kit (ex. kit look 18 Pro Max) : le client choisit chaque pièce et sa couleur */
   kitBuilder?: KitBuilderConfig;
+  /**
+   * Page vitrine : le client voit plusieurs produits et choisit le sien. Une ligne par produit :
+   * « slug de la page | titre affiché (optionnel) », ex. « pack-look-18-commande | باك لوك 18 ».
+   */
+  collection?: string[];
+  /** Vidéo affichée en haut de la page (URL, ex. /videos/vitrine.mp4) */
+  video?: string;
+  /** Titre de la liste des produits (page vitrine) */
+  collectionTitle?: string;
 }
 
 /** Variante d'une pièce de kit (ex. antichoc silicone ou antichoc transparent MagSafe). */

@@ -225,7 +225,12 @@ export function GeneralProductLanding({ product, title, template = 'full' }: Pro
     () => (!isPhone ? [GENERAL_MODEL_ID] : product.deviceType === 'samsung' ? (product.compatibleWithSamsung ?? []) : product.compatibleWith),
     [isPhone, product.deviceType, product.compatibleWith, product.compatibleWithSamsung],
   )
-  const [modelId, setModelId] = useState(isPhone ? '' : GENERAL_MODEL_ID)
+  // Modèle déjà choisi sur la page vitrine (?model=iphone-13) : présélectionné s'il est proposé ici
+  const [modelId, setModelId] = useState(() => {
+    if (!isPhone) return GENERAL_MODEL_ID
+    const fromUrl = new URLSearchParams(window.location.search).get('model') || ''
+    return modelIds.includes(fromUrl) ? fromUrl : ''
+  })
 
   // Motifs (coques à motifs) : chacun est une variante avec sa photo de la galerie
   const designs = useMemo(() => (landing.designs ?? []).filter((d) => d && d.id), [landing.designs])
