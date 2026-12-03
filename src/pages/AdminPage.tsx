@@ -16,7 +16,8 @@ import {
 import { getAllAntichocs, loadProducts, saveProducts, ANTICHOCS, ANTICHOC_COLORS, getColorName, usesSectionLanding, variantKey, getVariantStock, needToBuyVariantFromSupplier, isVariantBlockedNoSupplier, groupOrderLines } from '../data'
 import { IPHONE_MODELS, ALL_IPHONE_MODELS, SAMSUNG_ULTRA_MODELS, type IPhoneModelId, type SamsungModelId } from '../data'
 import { GENERAL_MODEL_ID, generalCompatibleWith, getModelName, type DeviceType, type ProductLandingContent } from '../data'
-import type { Antichoc } from '../data'
+import type { Antichoc, KitBuilderConfig } from '../data'
+import KitBuilderEditor from '../components/KitBuilderEditor'
 import {
   WILAYAS,
   loadDeliveryPrices,
@@ -359,11 +360,30 @@ export function AdminPage() {
           // Un motif sans photo (pastille, -1) le reste ; si sa photo est supprimée il redevient une pastille
           ? p.landing.designs.map((d) => ({ ...d, photo: d.photo < 0 ? -1 : remap(d.photo) }))
           : undefined
+        // Configurateur de kit : photos des pièces / variantes / couleurs suivent aussi la galerie
+        const remapIdx = (i: number | undefined) => (i == null || i < 0 || !remap ? i : remap(i))
+        const remapColors = (m?: Record<string, number>) =>
+          m ? Object.fromEntries(Object.entries(m).map(([c, i]) => [c, remapIdx(i) ?? -1])) : m
+        const kb = p.landing?.kitBuilder
+        const kitBuilder = remap && kb?.parts?.length
+          ? {
+              ...kb,
+              parts: kb.parts.map((part) => ({
+                ...part,
+                photo: remapIdx(part.photo),
+                colorPhotos: remapColors(part.colorPhotos),
+                variants: part.variants?.map((v) => ({ ...v, photo: remapIdx(v.photo), colorPhotos: remapColors(v.colorPhotos) })),
+              })),
+            }
+          : undefined
+        const landing = designs || kitBuilder
+          ? { ...p.landing, ...(designs ? { designs } : {}), ...(kitBuilder ? { kitBuilder } : {}) }
+          : undefined
         return {
           ...p,
           photoGallery: next.length ? next : undefined,
           photoUrl: next[0] ?? '',
-          ...(designs ? { landing: { ...p.landing, designs } } : {}),
+          ...(landing ? { landing } : {}),
         }
       }),
     )
@@ -372,8 +392,29 @@ export function AdminPage() {
   const handleProductGalleryAdd = (id: string, event: ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.target.files ?? [])
     event.target.value = ''
-    Promise.all(files.map((file) => compressImageToDataUrl(file, 1024, 0.85).catch(() => '')))
+    Promise.all(files.map((file) => compressImageToDataUrl(file, 1600, 0.92).catch(() => '')))
       .then((urls) => setProductGallery(id, (g) => [...g, ...urls.filter(Boolean)]))
+  }
+
+  /** Configurateur de kit : envoie une photo dans la galerie et l'affecte (pièce / variante / couleur). */
+  const handleKitPhotoUpload = (id: string, file: File, assign: (kit: KitBuilderConfig, index: number) => KitBuilderConfig) => {
+    compressImageToDataUrl(file, 1600, 0.92)
+      .then((url) =>
+        setProducts((prev) =>
+          prev.map((p) => {
+            if (p.id !== id || !p.landing?.kitBuilder) return p
+            const current = p.photoGallery?.length ? p.photoGallery : p.photoUrl ? [p.photoUrl] : []
+            const gallery = [...current, url]
+            return {
+              ...p,
+              photoGallery: gallery,
+              photoUrl: gallery[0],
+              landing: { ...p.landing, kitBuilder: assign(p.landing.kitBuilder, gallery.length - 1) },
+            }
+          }),
+        ),
+      )
+      .catch(() => alert('Photo illisible'))
   }
 
   const handleProductColorToggle = (id: string, colorId: string) => {
@@ -2132,6 +2173,15 @@ export function AdminPage() {
                               </button>
                               <p className="mt-1 text-[11px] text-brand-muted">Nouveau motif : enregistrez, puis réglez son stock dans « Gérer le stock » (motif × modèle).</p>
                             </div>
+                          )}
+                          {lp.kitBuilder?.parts && (
+                            <KitBuilderEditor
+                              kit={lp.kitBuilder}
+                              gallery={gallery}
+                              colors={lp.designs ?? []}
+                              onChange={(kitBuilder) => handleProductLandingChange(p.id, { kitBuilder })}
+                              onUpload={(file, assign) => handleKitPhotoUpload(p.id, file, assign)}
+                            />
                           )}
                           {p.deviceType === 'general' && (
                           <div>

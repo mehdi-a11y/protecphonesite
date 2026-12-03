@@ -107,6 +107,8 @@ function getSharp() {
 /** Compresse une image data URL en webp pour alléger la base et accélérer le site. */
 async function optimizeImageDataUrl(dataUrl) {
   if (typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) return dataUrl
+  // Déjà optimisée : ne pas ré-encoder à chaque enregistrement (sinon la photo devient floue petit à petit)
+  if (dataUrl.startsWith('data:image/webp') && dataUrl.length < 700_000) return dataUrl
   try {
     const comma = dataUrl.indexOf(',')
     if (comma < 0) return dataUrl
@@ -116,8 +118,8 @@ async function optimizeImageDataUrl(dataUrl) {
     const sharp = await getSharp()
     const output = await sharp(input)
       .rotate()
-      .resize({ width: 1200, withoutEnlargement: true })
-      .webp({ quality: 74, effort: 4 })
+      .resize({ width: 1400, withoutEnlargement: true })
+      .webp({ quality: 85, effort: 4 })
       .toBuffer()
     return `data:image/webp;base64,${output.toString('base64')}`
   } catch (_) {
