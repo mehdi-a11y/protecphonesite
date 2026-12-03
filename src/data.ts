@@ -41,6 +41,12 @@ export const LEGACY_IPHONE_MODELS = [
   { id: 'iphone-16-plus', name: 'iPhone 16 Plus', slug: 'iphone-16-plus' },
 ] as const;
 
+/** iPhone sortis après la boutique (landings uniquement, comme les modèles « legacy »). */
+export const NEW_IPHONE_MODELS = [
+  { id: 'iphone-18-pro', name: 'iPhone 18 Pro', slug: 'iphone-18-pro' },
+  { id: 'iphone-18-pro-max', name: 'iPhone 18 Pro Max', slug: 'iphone-18-pro-max' },
+] as const;
+
 /** Tous les iPhone dans l'ordre de sortie (les Plus juste après le modèle de base). */
 export const ALL_IPHONE_MODELS: { id: string; name: string }[] = [
   ...LEGACY_IPHONE_MODELS.filter((m) => !m.id.endsWith('-plus')),
@@ -48,6 +54,7 @@ export const ALL_IPHONE_MODELS: { id: string; name: string }[] = [
     const plus = LEGACY_IPHONE_MODELS.find((x) => x.id === `${m.id}-plus`)
     return plus ? [m, plus] : [m]
   }),
+  ...NEW_IPHONE_MODELS,
 ]
 
 /** Ids de ALL_IPHONE_MODELS (sert aux plages « iphone-x..iphone-14-pro-max »). */
@@ -85,6 +92,7 @@ export function getModelName(modelId: string): string {
     SAMSUNG_ULTRA_MODELS.find((m) => m.id === modelId)?.name ??
     IPHONE_MODELS.find((m) => m.id === modelId)?.name ??
     LEGACY_IPHONE_MODELS.find((m) => m.id === modelId)?.name ??
+    NEW_IPHONE_MODELS.find((m) => m.id === modelId)?.name ??
     modelId
   )
 }

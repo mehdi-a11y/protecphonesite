@@ -1,0 +1,69 @@
+{
+  "productId": "antichoc-silicone-cadeau-incassable-cable",
+  "slug": "silicone-cadeau",
+  "name": "Antichoc silicone (rose ou noir) + incassable et câble offerts",
+  "title": "انتيشوك سيليكون + زجاج وكابل هدية 🎁",
+  "extraPages": [
+    {
+      "slug": "silicone-cadeau-commande",
+      "title": "انتيشوك سيليكون + زجاج وكابل هدية",
+      "template": "simple"
+    }
+  ],
+  "deviceType": "iphone",
+  "models": ["iphone-x..iphone-18-pro-max"],
+  "price": 2500,
+  "wholesalePrice": 0,
+  "stock": 0,
+  "availableFromSupplier": true,
+  "photos": [
+    "00-rose-noir.jpg",
+    "01-rose.jpg",
+    "02-noir.jpg"
+  ],
+  "description": "انتيشوك سيليكون بـ 2500 دج فقط، ومعاه هدية:\n\n• انتيشوك سيليكون ناعم، يحمي من الطيحات والخدوش\n• لونين: وردي ولا أسود\n🎁 هدية: زجاج حماية Magic HOCO Plus 9H على قياس تيليفونك\n🎁 هدية: كابل شحن (Lightning من iPhone X حتى iPhone 14 Pro Max، Type-C من iPhone 15 حتى iPhone 18 Pro Max)\n\nمتوفر من iPhone X حتى iPhone 18 Pro Max.\n\nالدفع عند الاستلام، التوصيل لـ 58 ولاية.",
+  "landing": {
+    "lang": "ar",
+    "theme": "light",
+    "accentColor": "#ec4899",
+    "topBanner": "🎁 زجاج + كابل هدية مع كل انتيشوك · التوصيل لـ 58 ولاية · الدفع عند الاستلام",
+    "badge": "عرض خاص 🎁",
+    "headlineHighlight": "+ زجاج وكابل هدية 🎁",
+    "subtitle": "انتيشوك سيليكون ناعم بلون وردي ولا أسود، ومعاه هدية: زجاج حماية Magic HOCO Plus وكابل شحن على قياس تيليفونك.",
+    "heroBadge": "iPhone X → 18 Pro Max",
+    "galleryTitle": "واش كاين في الباك",
+    "featuresTitle": "علاش هاد العرض؟",
+    "designsTitle": "اختار اللون",
+    "designLabel": "اللون",
+    "benefits": [
+      "📱 | انتيشوك سيليكون | ناعم ومريح في اليد، يحمي من الطيحات والخدوش",
+      "🎁 | زجاج هدية | Magic HOCO Plus 9H على قياس تيليفونك",
+      "🎁 | كابل هدية | Lightning ولا Type-C حسب تيليفونك، نختاروه حنا",
+      "📲 | كل الموديلات | من iPhone X حتى iPhone 18 Pro Max"
+    ],
+    "packDetails": [
+      "📱 | انتيشوك سيليكون | ناعم من الداخل · يحمي الجوانب والزوايا · وردي ولا أسود",
+      "🎁 | زجاج حماية Magic HOCO Plus (هدية) | صلابة 9H · طبقة ضد البصمات · على قياس تيليفونك",
+      "🎁 | كابل شحن (هدية) | Lightning من iPhone X حتى iPhone 14 Pro Max · Type-C من iPhone 15 حتى iPhone 18 Pro Max"
+    ],
+    "offerTitle": "انتيشوك + 2 هدايا 🎁",
+    "offerText": "انتيشوك سيليكون بـ 2500 دج، والزجاج والكابل هدية. استلم في دارك وادفع عند الاستلام.",
+    "oldPrice": 3500,
+    "gift": "زجاج حماية Magic HOCO Plus",
+    "includes": [
+      "كابل شحن Lightning | iphone-x..iphone-14-pro-max",
+      "كابل شحن Type-C | iphone-15..iphone-18-pro-max"
+    ],
+    "designs": [
+      { "id": "rose", "name": "وردي", "photo": "01-rose.jpg" },
+      { "id": "noir", "name": "أسود", "photo": "02-noir.jpg" }
+    ],
+    "faq": [
+      "يناسب تيليفوني؟ | من iPhone X حتى iPhone 18 Pro Max، اختار الموديل تاعك في الاستمارة.",
+      "الهدايا مع كل طلب؟ | إيه، مع كل انتيشوك: زجاج حماية وكابل شحن على قياس تيليفونك.",
+      "واش الكابل اللي نديه؟ | Lightning من iPhone X حتى iPhone 14 Pro Max، و Type-C من iPhone 15 حتى iPhone 18 Pro Max.",
+      "كيفاش نخلّص؟ | تخلّص كي توصلك السلعة، الدفع عند الاستلام.",
+      "توصلو لولايتي؟ | نوصلو لـ 58 ولاية، للدار ولا لمكتب ياليدين."
+    ]
+  }
+}

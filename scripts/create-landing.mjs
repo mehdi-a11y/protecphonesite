@@ -30,7 +30,7 @@ const PLUS_MODELS = ['14', '15', '16']
 const ALL_IPHONE_MODEL_IDS = ['iphone-x', 'iphone-xr', 'iphone-xs', 'iphone-xs-max', ...IPHONE_MODEL_IDS.flatMap((id) => {
   const n = id.match(/^iphone-(\d+)$/)?.[1]
   return n && PLUS_MODELS.includes(n) ? [id, `${id}-plus`] : [id]
-})]
+}), 'iphone-18-pro', 'iphone-18-pro-max']
 
 function expandModels(list) {
   return list.flatMap((part) => {
