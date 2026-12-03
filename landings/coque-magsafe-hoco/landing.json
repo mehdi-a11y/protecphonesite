@@ -1,0 +1,78 @@
+{
+  "productId": "antichoc-magsafe-mat-incassable-hoco",
+  "slug": "coque-magsafe",
+  "name": "Antichoc MagSafe mat + protection caméra + incassable Magic HOCO Plus",
+  "title": "انتيشوك MagSafe + حماية الكاميرا + زجاج Magic HOCO Plus",
+  "extraPages": [
+    {
+      "slug": "coque-magsafe-commande",
+      "title": "انتيشوك MagSafe + زجاج Magic HOCO Plus",
+      "template": "simple"
+    }
+  ],
+  "deviceType": "iphone",
+  "models": [
+    "iphone-12-pro-max",
+    "iphone-13", "iphone-14",
+    "iphone-13-pro-max",
+    "iphone-14-pro-max",
+    "iphone-15-pro-max",
+    "iphone-16-pro-max"
+  ],
+  "price": 2900,
+  "wholesalePrice": 0,
+  "stock": 0,
+  "availableFromSupplier": true,
+  "photos": [
+    "00-4-couleurs.jpg",
+    "01-bleu.jpg",
+    "02-noir.jpg",
+    "03-bordeaux.jpg",
+    "04-argent.jpg"
+  ],
+  "description": "باك كامل بـ 2900 دج:\n\n• انتيشوك MagSafe بفينيسيون mat، يخدم مع الشارجور اللاسلكي والإكسسوارات المغناطيسية\n• حماية الكاميرا: حلقات على كل عدسة ضد الخدوش\n• زجاج حماية Magic HOCO Plus 9H على قياس تيليفونك\n• 4 ألوان: أزرق، أسود، عنابي، فضي\n\nمتوفر لـ iPhone 12 Pro Max، iPhone 13، iPhone 14، 13 Pro Max، 14 Pro Max، 15 Pro Max و 16 Pro Max.\n\nالدفع عند الاستلام، التوصيل لـ 58 ولاية.",
+  "landing": {
+    "lang": "ar",
+    "theme": "dark",
+    "accentColor": "#3b82f6",
+    "topBanner": "🔥 الانتيشوك + الزجاج بـ 2900 دج · التوصيل لـ 58 ولاية · الدفع عند الاستلام",
+    "badge": "جديد 🔥",
+    "headlineHighlight": "انتيشوك MagSafe + زجاج Magic HOCO Plus",
+    "subtitle": "انتيشوك mat أنيق بحماية الكاميرا وحلقة MagSafe، ومعاه زجاج Magic HOCO Plus 9H على قياس تيليفونك.",
+    "heroBadge": "4 ألوان",
+    "galleryTitle": "واش كاين في الباك",
+    "featuresTitle": "علاش هاد الباك؟",
+    "designsTitle": "اختار اللون اللي يعجبك",
+    "designLabel": "اللون",
+    "benefits": [
+      "🧲 | MagSafe | يخدم مع الشارجور اللاسلكي والإكسسوارات المغناطيسية",
+      "📷 | حماية الكاميرا | حلقات على كل عدسة ضد الخدوش والطيحات",
+      "✨ | فينيسيون mat | لمسة ناعمة ما تشدش البصمات",
+      "🛡️ | زجاج Magic HOCO Plus 9H | يحمي الشاشة من الكسر والخدوش"
+    ],
+    "packDetails": [
+      "📱 | انتيشوك MagSafe mat | حلقة مغناطيسية · يحمي الجوانب والزوايا · 4 ألوان",
+      "📷 | حماية الكاميرا | حلقات معدنية على كل عدسة",
+      "🛡️ | زجاج حماية Magic HOCO Plus | صلابة 9H · طبقة ضد البصمات · وضوح عالي · على قياس تيليفونك"
+    ],
+    "offerTitle": "الباك الكامل بسعر واحد 💸",
+    "offerText": "انتيشوك MagSafe + حماية الكاميرا + زجاج Magic HOCO Plus بـ 2900 دج. استلم في دارك وادفع عند الاستلام.",
+    "oldPrice": 3900,
+    "includes": [
+      "زجاج حماية Magic HOCO Plus"
+    ],
+    "designs": [
+      { "id": "bleu", "name": "أزرق", "photo": "01-bleu.jpg" },
+      { "id": "noir", "name": "أسود", "photo": "02-noir.jpg" },
+      { "id": "bordeaux", "name": "عنابي", "photo": "03-bordeaux.jpg" },
+      { "id": "argent", "name": "فضي", "photo": "04-argent.jpg" }
+    ],
+    "faq": [
+      "يناسب تيليفوني؟ | متوفر لـ iPhone 12 Pro Max، iPhone 13، iPhone 14، 13 Pro Max، 14 Pro Max، 15 Pro Max و 16 Pro Max.",
+      "يخدم مع الشارجور اللاسلكي؟ | إيه، فيه حلقة MagSafe، يخدم مع الشارجور اللاسلكي والإكسسوارات المغناطيسية.",
+      "الزجاج على قياس تيليفوني؟ | إيه، نبعثو الزجاج على قياس الموديل اللي تختارو.",
+      "كيفاش نخلّص؟ | تخلّص كي توصلك السلعة، الدفع عند الاستلام.",
+      "توصلو لولايتي؟ | نوصلو لـ 58 ولاية، للدار ولا لمكتب ياليدين."
+    ]
+  }
+}
