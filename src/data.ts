@@ -144,6 +144,57 @@ export interface ProductLandingContent {
    * Modèles vides = pour tous ; sinon ids séparés par des virgules ou plage « iphone-x..iphone-14-pro-max ».
    */
   includes?: string[];
+  /** Configurateur de kit (ex. kit look 18 Pro Max) : le client choisit chaque pièce et sa couleur */
+  kitBuilder?: KitBuilderConfig;
+}
+
+/** Variante d'une pièce de kit (ex. antichoc silicone ou antichoc transparent MagSafe). */
+export interface KitBuilderVariant {
+  id: string;
+  /** Nom affiché au client */
+  label: string;
+  /** Nom dans la commande (admin / confirmateur) */
+  orderName: string;
+  desc?: string;
+  /** Prix propre à la variante (sinon prix de la pièce) */
+  price?: number;
+  /** Prix de gros propre à la variante (sinon celui de la pièce) */
+  wholesale?: number;
+  /** Index de la photo dans photoGallery (-1 = aucune) */
+  photo?: number;
+  /** Rendu de l'aperçu : 'silicone' (coque pleine) ou 'magsafe' (dos transparent, anneau MagSafe) */
+  look?: 'silicone' | 'magsafe';
+}
+
+/** Une pièce du kit : le client la prend ou non, et choisit sa couleur. */
+export interface KitBuilderPart {
+  /** 'dos' | 'sersou' | 'antichoc' (pilote l'aperçu) */
+  id: string;
+  label: string;
+  orderName: string;
+  icon?: string;
+  desc?: string;
+  /** Prix de vente seul (ignoré si kitBuilder.pricing est défini : calculé depuis le prix de gros) */
+  price: number;
+  /** Prix de gros (DA) */
+  wholesale?: number;
+  photo?: number;
+  variants?: KitBuilderVariant[];
+}
+
+export interface KitBuilderConfig {
+  parts: KitBuilderPart[];
+  /** Remise (DA) selon le nombre de pièces choisies, ex. { "2": 500, "3": 1000 } (sans pricing) */
+  discounts?: Record<string, number>;
+  /**
+   * Prix calculé depuis le prix de gros : total = somme des prix de gros + coût du cadeau
+   * + baseProfit (1re pièce) + extraProfit par pièce en plus.
+   */
+  pricing?: { baseProfit: number; extraProfit: number; giftCost?: number };
+  /** Cadeau ajouté à chaque commande (ex. « زجاج حماية Magic HOCO Plus ») */
+  gift?: string;
+  /** Teinte de l'aperçu : hexes[id de pièce ou de variante][id de couleur] = #hex */
+  hexes?: Record<string, Record<string, string>>;
 }
 
 /** Un motif d'une coque : nom affiché et index de sa photo dans photoGallery. */

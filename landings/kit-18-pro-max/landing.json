@@ -1,0 +1,170 @@
+{
+  "productId": "kit-look-18-pro-max",
+  "slug": "kit-18-pro-max",
+  "name": "Kit look iPhone 18 Pro Max (dos / sersou / antichoc au choix)",
+  "title": "بدّل تيليفونك لـ iPhone 18 Pro Max",
+  "deviceType": "iphone",
+  "models": [
+    "iphone-13-pro",
+    "iphone-13-pro-max",
+    "iphone-14-pro",
+    "iphone-14-pro-max",
+    "iphone-15-pro-max",
+    "iphone-16-pro-max",
+    "iphone-17-pro-max"
+  ],
+  "price": 4830,
+  "wholesalePrice": 0,
+  "stock": 0,
+  "availableFromSupplier": true,
+  "photos": [
+    "00-kit-complet.jpg",
+    "01-dos.jpg",
+    "02-sersou.jpg",
+    "03-sersou-2.jpg",
+    "04-antichoc-silicone.jpg",
+    "05-antichoc-silicone-2.jpg",
+    "06-antichoc-magsafe.jpg"
+  ],
+  "description": "كيت يبدّل لوك تيليفونك لـ iPhone 18 Pro Max، وانت اللي تختار واش تحب:\n\n• الظهر: ظهر جديد ببلوك كاميرا عريض كيما 18 Pro Max، وحلقات تحمي العدسات (بلا لوغو)\n• السرسو: إطار يحيط بالتيليفون ويحمي الجوانب\n• الانتيشوك: سيليكون ناعم ولا شفاف MagSafe\n🎁 زجاج حماية Magic HOCO Plus هدية مع كل طلب\n• 4 ألوان: أزرق، عنابي، أبيض، أسود، وتقدر تخلط الألوان لـ iPhone 13 Pro، 14 Pro، 13 Pro Max، 14 Pro Max، 15 Pro Max، 16 Pro Max و 17 Pro Max.\n\nالدفع عند الاستلام، التوصيل لـ 58 ولاية.",
+  "landing": {
+    "lang": "ar",
+    "theme": "dark",
+    "accentColor": "#e11d48",
+    "topBanner": "🎁 زجاج حماية هدية مع كل طلب · التوصيل لـ 58 ولاية · الدفع عند الاستلام",
+    "badge": "لوك 18 Pro Max 🔥",
+    "headlineHighlight": "ركّب الكيت تاعك كيما تحب",
+    "subtitle": "اختار الظهر، السرسو والانتيشوك، واللون تاع كل قطعة. تشوف تيليفونك يتبدّل قدامك قبل ما تطلب.",
+    "heroBadge": "iPhone 13 Pro → 17 Pro Max",
+    "galleryTitle": "الصور الحقيقية",
+    "featuresTitle": "علاش هاد الكيت؟",
+    "offerTitle": "اطلب الكيت تاعك",
+    "benefits": [
+      "🔥 | لوك iPhone 18 Pro Max | بلوك كاميرا عريض يبدّل ستيل تيليفونك كامل",
+      "🧩 | انت اللي تختار | خذ الكيت كامل ولا غير القطع اللي تحبهم",
+      "🎨 | خلط الألوان | كل قطعة باللون اللي يعجبك: أزرق، عنابي، أبيض، أسود",
+      "📷 | حماية الكاميرا | حلقات على كل عدسة ضد الخدوش",
+      "🛡️ | حماية كاملة | السرسو يحمي الجوانب والانتيشوك يمتص الطيحات"
+    ],
+    "designs": [
+      {
+        "id": "bleu",
+        "name": "أزرق",
+        "photo": null,
+        "hex": "#8fb0dc"
+      },
+      {
+        "id": "bordeaux",
+        "name": "عنابي",
+        "photo": null,
+        "hex": "#6b1a2c"
+      },
+      {
+        "id": "blanc",
+        "name": "أبيض",
+        "photo": null,
+        "hex": "#ece6dc"
+      },
+      {
+        "id": "noir",
+        "name": "أسود",
+        "photo": null,
+        "hex": "#18181b"
+      }
+    ],
+    "kitBuilder": {
+      "parts": [
+        {
+          "id": "dos",
+          "label": "الظهر",
+          "orderName": "Kit 18 Pro Max · Dos",
+          "icon": "📱",
+          "desc": "ظهر جديد ببلوك كاميرا عريض كيما 18 Pro Max وحلقات على العدسات (بلا لوغو).",
+          "price": 2980,
+          "photo": "01-dos.jpg",
+          "wholesale": 800
+        },
+        {
+          "id": "sersou",
+          "label": "السرسو",
+          "orderName": "Kit 18 Pro Max · Sersou (cadre)",
+          "icon": "🔲",
+          "desc": "إطار يحيط بالتيليفون ويحمي الجوانب والزوايا.",
+          "price": 2580,
+          "photo": "02-sersou.jpg",
+          "wholesale": 400
+        },
+        {
+          "id": "antichoc",
+          "label": "الانتيشوك",
+          "orderName": "Kit 18 Pro Max · Antichoc",
+          "icon": "🛡️",
+          "price": 2630,
+          "variants": [
+            {
+              "id": "antichoc-silicone",
+              "label": "سيليكون",
+              "orderName": "Kit 18 Pro Max · Antichoc silicone",
+              "desc": "سيليكون ناعم من الداخل، يغطي الظهر ويخلّي البلوك تاع الكاميرا يبان.",
+              "photo": "04-antichoc-silicone.jpg",
+              "look": "silicone",
+              "wholesale": 450,
+              "price": 2630
+            },
+            {
+              "id": "antichoc-magsafe",
+              "label": "شفاف MagSafe",
+              "orderName": "Kit 18 Pro Max · Antichoc transparent MagSafe",
+              "desc": "ظهر شفاف يبيّن اللون تاع الظهر، بحواف ملوّنة وحلقة MagSafe.",
+              "photo": "06-antichoc-magsafe.jpg",
+              "look": "magsafe",
+              "wholesale": 500,
+              "price": 2680
+            }
+          ]
+        }
+      ],
+      "hexes": {
+        "dos": {
+          "bleu": "#a5bedd",
+          "bordeaux": "#5a1624",
+          "blanc": "#e9e4db",
+          "noir": "#1d1d1f"
+        },
+        "sersou": {
+          "bleu": "#7f9bc7",
+          "bordeaux": "#6b1b2b",
+          "blanc": "#e5e7eb",
+          "noir": "#2a2a2e"
+        },
+        "antichoc-silicone": {
+          "bleu": "#b3dcf5",
+          "bordeaux": "#5b1631",
+          "blanc": "#f1ebde",
+          "noir": "#141414"
+        },
+        "antichoc-magsafe": {
+          "bleu": "#4f86d9",
+          "bordeaux": "#7a1f37",
+          "blanc": "#ece4d3",
+          "noir": "#151515"
+        }
+      },
+      "pricing": {
+        "baseProfit": 2000,
+        "extraProfit": 500,
+        "giftCost": 180
+      },
+      "gift": "زجاج حماية Magic HOCO Plus"
+    },
+    "faq": [
+      "يناسب تيليفوني؟ | اختار الموديل تاعك في الخطوة 1. متوفر لـ 13 Pro و 14 Pro، وكل الـ Pro Max من 13 حتى 17.",
+      "لازم ناخذ الكيت كامل؟ | لا، تقدر تاخذ غير الظهر، غير السرسو، غير الانتيشوك، ولا أي خلطة. وكي تاخذ أكثر تخلّص أقل.",
+      "نقدر نخلط الألوان؟ | إيه، كل قطعة باللون اللي تحبو، مثلاً ظهر عنابي مع سرسو أسود.",
+      "كاين لوغو على الظهر؟ | لا، الظهر بلا لوغو.",
+      "الزجاج الهدية على قياس تيليفوني؟ | إيه، نبعثو زجاج Magic HOCO Plus على قياس الموديل اللي تختارو، مجاناً مع كل طلب.",
+      "كيفاش نخلّص؟ | تخلّص كي توصلك السلعة، الدفع عند الاستلام.",
+      "توصلو لولايتي؟ | نوصلو لـ 58 ولاية، للدار ولا لمكتب ياليدين."
+    ]
+  }
+}

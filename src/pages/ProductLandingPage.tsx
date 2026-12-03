@@ -8,6 +8,7 @@ import type { CartItem } from '../types'
 import { apiGetLandingBySlug, type LandingTemplate } from '../api'
 import { ProductDetailView } from '../components/ProductDetailView'
 import { GeneralProductLanding } from '../components/GeneralProductLanding'
+import { KitBuilderLanding } from '../components/KitBuilderLanding'
 import { SiteHeader } from '../components/SiteHeader'
 import { SiteFooter } from '../components/SiteFooter'
 import { CheckoutStep } from '../steps/CheckoutStep'
@@ -163,6 +164,11 @@ export function ProductLandingPage() {
         onNewOrder={onNewOrder}
       />,
     )
+  }
+
+  // Configurateur de kit (ex. kit look 18 Pro Max : dos / sersou / antichoc au choix)
+  if (antichoc.landing?.kitBuilder?.parts?.length) {
+    return <KitBuilderLanding product={antichoc} title={title} />
   }
 
   if (general) {

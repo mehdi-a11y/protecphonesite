@@ -148,7 +148,7 @@ const TEXTS = {
 const ARABIC_FONT_ID = 'landing-font-cairo'
 
 /** Couleurs de la page selon le thème (clair par défaut, sombre « sport »), exposées en variables CSS --lp-*. */
-function themeVars(dark: boolean, accent: string): Record<string, string> {
+export function themeVars(dark: boolean, accent: string): Record<string, string> {
   const palette = dark
     ? {
         page: `radial-gradient(120% 60% at 50% 0%, ${accent}26 0%, #0b0b0f 55%, #0b0b0f 100%)`,

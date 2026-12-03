@@ -105,6 +105,24 @@ async function main() {
       return { id: d.id, name: d.name, photo, ...(d.hex ? { hex: d.hex } : {}) }
     })
   }
+  // Configurateur de kit : photos des pièces / variantes données par nom de fichier → index dans la galerie
+  if (landing.kitBuilder?.parts) {
+    const photoIndex = (f, label) => {
+      if (f == null) return -1
+      if (typeof f === 'number') return f
+      const i = (spec.photos || []).indexOf(f)
+      if (i < 0) throw new Error(`Photo de « ${label} » absente de "photos" : ${f}`)
+      return i
+    }
+    landing.kitBuilder = {
+      ...landing.kitBuilder,
+      parts: landing.kitBuilder.parts.map((p) => ({
+        ...p,
+        photo: photoIndex(p.photo, p.label),
+        ...(p.variants ? { variants: p.variants.map((v) => ({ ...v, photo: photoIndex(v.photo, v.label) })) } : {}),
+      })),
+    }
+  }
   const colorIds = landing.designs?.length ? landing.designs.map((d) => d.id) : (spec.colorIds?.length ? spec.colorIds : [])
 
   // Stock et dispo fournisseur par variante (motif|modèle) ; on garde ce qui est déjà réglé dans l'admin
