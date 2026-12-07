@@ -1,0 +1,70 @@
+{
+  "productId": "antichoc-mate-bordeaux-incassable-hoco",
+  "slug": "coque-bordeaux",
+  "name": "Antichoc mat bordeaux + protection caméra + incassable Magic HOCO Plus",
+  "title": "انتيشوك عنابي + حماية الكاميرا + زجاج Magic HOCO Plus",
+  "extraPages": [
+    {
+      "slug": "coque-bordeaux-commande",
+      "title": "انتيشوك عنابي + زجاج Magic HOCO Plus",
+      "template": "simple"
+    }
+  ],
+  "deviceType": "iphone",
+  "models": [
+    "iphone-11", "iphone-11-pro-max",
+    "iphone-13", "iphone-13-pro", "iphone-13-pro-max",
+    "iphone-14", "iphone-14-pro", "iphone-14-pro-max",
+    "iphone-15", "iphone-15-pro", "iphone-15-pro-max",
+    "iphone-16-pro", "iphone-16-pro-max",
+    "iphone-17-pro-max"
+  ],
+  "price": 2500,
+  "wholesalePrice": 0,
+  "stock": 0,
+  "availableFromSupplier": true,
+  "photos": [
+    "01-bordeaux.jpg"
+  ],
+  "description": "باك كامل بـ 2500 دج:\n\n• انتيشوك عنابي بفينيسيون mat، ناعم وأنيق\n• حماية الكاميرا: حلقات على كل عدسة ضد الخدوش\n• زجاج حماية Magic HOCO Plus 9H على قياس تيليفونك\n\nمتوفر لـ iPhone 11، 11 Pro Max، 13، 13 Pro، 13 Pro Max، 14، 14 Pro، 14 Pro Max، 15، 15 Pro، 15 Pro Max، 16 Pro، 16 Pro Max و 17 Pro Max.\n\nالدفع عند الاستلام، التوصيل لـ 58 ولاية.",
+  "landing": {
+    "lang": "ar",
+    "theme": "dark",
+    "accentColor": "#9f1239",
+    "topBanner": "🔥 الانتيشوك + الزجاج بـ 2500 دج · التوصيل لـ 58 ولاية · الدفع عند الاستلام",
+    "badge": "لون عنابي 🍷",
+    "headlineHighlight": "انتيشوك عنابي + زجاج Magic HOCO Plus",
+    "subtitle": "انتيشوك mat بلون عنابي أنيق، يحمي الكاميرا بحلقات على كل عدسة، ومعاه زجاج Magic HOCO Plus 9H على قياس تيليفونك.",
+    "heroBadge": "iPhone 11 → 17 Pro Max",
+    "galleryTitle": "واش كاين في الباك",
+    "featuresTitle": "علاش هاد الباك؟",
+    "benefits": [
+      "🍷 | لون عنابي | لون أنيق وفينيسيون mat ما تشدش البصمات",
+      "📷 | حماية الكاميرا | حلقات على كل عدسة ضد الخدوش والطيحات",
+      "📱 | يحمي تيليفونك | يحمي الجوانب والزوايا من الطيحات",
+      "🛡️ | زجاج Magic HOCO Plus 9H | يحمي الشاشة من الكسر والخدوش"
+    ],
+    "packDetails": [
+      "📱 | انتيشوك mat عنابي | لمسة ناعمة · يحمي الجوانب والزوايا",
+      "📷 | حماية الكاميرا | حلقات على كل عدسة",
+      "🛡️ | زجاج حماية Magic HOCO Plus | صلابة 9H · طبقة ضد البصمات · وضوح عالي · على قياس تيليفونك"
+    ],
+    "offerTitle": "الباك الكامل بسعر واحد 💸",
+    "offerText": "انتيشوك عنابي + حماية الكاميرا + زجاج Magic HOCO Plus بـ 2500 دج. استلم في دارك وادفع عند الاستلام.",
+    "oldPrice": 3500,
+    "includes": [
+      "زجاج حماية Magic HOCO Plus"
+    ],
+    "designsTitle": "اللون",
+    "designLabel": "اللون",
+    "designs": [
+      { "id": "bordeaux", "name": "عنابي", "photo": "01-bordeaux.jpg" }
+    ],
+    "faq": [
+      "يناسب تيليفوني؟ | متوفر لـ iPhone 11، 11 Pro Max، 13، 13 Pro، 13 Pro Max، 14، 14 Pro، 14 Pro Max، 15، 15 Pro، 15 Pro Max، 16 Pro، 16 Pro Max و 17 Pro Max.",
+      "الزجاج على قياس تيليفوني؟ | إيه، نبعثو الزجاج على قياس الموديل اللي تختارو.",
+      "كيفاش نخلّص؟ | تخلّص كي توصلك السلعة، الدفع عند الاستلام.",
+      "توصلو لولايتي؟ | نوصلو لـ 58 ولاية، للدار ولا لمكتب ياليدين."
+    ]
+  }
+}
