@@ -1,0 +1,71 @@
+{
+  "productId": "antichoc-magsafe-transparent-bordeaux-hoco",
+  "slug": "coque-transparente",
+  "name": "Antichoc MagSafe transparent bordeaux + protection caméra + incassable Magic HOCO Plus",
+  "title": "انتيشوك MagSafe شفاف + حماية الكاميرا + زجاج Magic HOCO Plus",
+  "extraPages": [
+    {
+      "slug": "coque-transparente-commande",
+      "title": "انتيشوك MagSafe شفاف عنابي + زجاج Magic HOCO Plus",
+      "template": "simple"
+    }
+  ],
+  "deviceType": "iphone",
+  "models": [
+    "iphone-12-pro-max",
+    "iphone-13-pro", "iphone-13-pro-max",
+    "iphone-14-pro", "iphone-14-pro-max",
+    "iphone-15-pro", "iphone-15-pro-max",
+    "iphone-16-pro", "iphone-16-pro-max",
+    "iphone-17-pro", "iphone-17-pro-max"
+  ],
+  "price": 3500,
+  "wholesalePrice": 0,
+  "stock": 0,
+  "availableFromSupplier": true,
+  "photos": [
+    "01-bordeaux.jpg"
+  ],
+  "description": "باك كامل بـ 3500 دج:\n\n• انتيشوك MagSafe بظهر شفاف وإطار عنابي، يبيّن لون تيليفونك ويحميه\n• حماية الكاميرا: بلوك كاميرا عنابي وحلقات على كل عدسة\n• يخدم مع الشارجور اللاسلكي والإكسسوارات المغناطيسية\n• زجاج حماية Magic HOCO Plus 9H على قياس تيليفونك\n\nمتوفر لـ iPhone 12 Pro Max، 13 Pro، 13 Pro Max، 14 Pro، 14 Pro Max، 15 Pro، 15 Pro Max، 16 Pro، 16 Pro Max، 17 Pro و 17 Pro Max.\n\nالدفع عند الاستلام، التوصيل لـ 58 ولاية.",
+  "landing": {
+    "lang": "ar",
+    "theme": "dark",
+    "accentColor": "#9f1239",
+    "topBanner": "🔥 الانتيشوك + الزجاج بـ 3500 دج · التوصيل لـ 58 ولاية · الدفع عند الاستلام",
+    "badge": "جديد 🔥",
+    "headlineHighlight": "انتيشوك MagSafe شفاف + زجاج Magic HOCO Plus",
+    "subtitle": "ظهر شفاف يبيّن تيليفونك، إطار وبلوك كاميرا عنابي، حلقة MagSafe، ومعاه زجاج Magic HOCO Plus 9H على قياس تيليفونك.",
+    "heroBadge": "iPhone 12 Pro Max → 17 Pro Max",
+    "galleryTitle": "واش كاين في الباك",
+    "featuresTitle": "علاش هاد الباك؟",
+    "benefits": [
+      "✨ | ظهر شفاف | يبيّن لون تيليفونك الأصلي، مع إطار عنابي أنيق",
+      "🧲 | MagSafe | يخدم مع الشارجور اللاسلكي والإكسسوارات المغناطيسية",
+      "📷 | حماية الكاميرا | بلوك كاميرا وحلقات على كل عدسة ضد الخدوش",
+      "🛡️ | زجاج Magic HOCO Plus 9H | يحمي الشاشة من الكسر والخدوش"
+    ],
+    "packDetails": [
+      "📱 | انتيشوك MagSafe شفاف | ظهر شفاف · إطار عنابي · حلقة مغناطيسية · يحمي الجوانب والزوايا",
+      "📷 | حماية الكاميرا | بلوك كاميرا عنابي · حلقات على كل عدسة",
+      "🛡️ | زجاج حماية Magic HOCO Plus | صلابة 9H · طبقة ضد البصمات · وضوح عالي · على قياس تيليفونك"
+    ],
+    "offerTitle": "الباك الكامل بسعر واحد 💸",
+    "offerText": "انتيشوك MagSafe شفاف + حماية الكاميرا + زجاج Magic HOCO Plus بـ 3500 دج. استلم في دارك وادفع عند الاستلام.",
+    "oldPrice": 4500,
+    "includes": [
+      "زجاج حماية Magic HOCO Plus"
+    ],
+    "designsTitle": "اللون",
+    "designLabel": "اللون",
+    "designs": [
+      { "id": "bordeaux", "name": "عنابي", "photo": "01-bordeaux.jpg" }
+    ],
+    "faq": [
+      "يناسب تيليفوني؟ | متوفر لـ iPhone 12 Pro Max، 13 Pro، 13 Pro Max، 14 Pro، 14 Pro Max، 15 Pro، 15 Pro Max، 16 Pro، 16 Pro Max، 17 Pro و 17 Pro Max.",
+      "يخدم مع الشارجور اللاسلكي؟ | إيه، فيه حلقة MagSafe، يخدم مع الشارجور اللاسلكي والإكسسوارات المغناطيسية.",
+      "الزجاج على قياس تيليفوني؟ | إيه، نبعثو الزجاج على قياس الموديل اللي تختارو.",
+      "كيفاش نخلّص؟ | تخلّص كي توصلك السلعة، الدفع عند الاستلام.",
+      "توصلو لولايتي؟ | نوصلو لـ 58 ولاية، للدار ولا لمكتب ياليدين."
+    ]
+  }
+}
