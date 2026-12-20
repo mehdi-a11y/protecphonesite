@@ -1,0 +1,77 @@
+{
+  "productId": "antichoc-magsafe-coins-renforces-incassable",
+  "slug": "magsafe-couleurs",
+  "name": "Antichoc MagSafe coins renforcés + protection caméra + incassable offert (5 couleurs)",
+  "title": "انتيشوك MagSafe ضد الطيحات + زجاج هدية 🎁",
+  "extraPages": [
+    {
+      "slug": "magsafe-couleurs-commande",
+      "title": "انتيشوك MagSafe ضد الطيحات + زجاج هدية",
+      "template": "simple"
+    }
+  ],
+  "deviceType": "iphone",
+  "models": [
+    "iphone-11", "iphone-11-pro", "iphone-11-pro-max",
+    "iphone-12", "iphone-12-pro", "iphone-12-pro-max",
+    "iphone-13", "iphone-13-pro", "iphone-13-pro-max",
+    "iphone-14", "iphone-14-pro", "iphone-14-pro-max",
+    "iphone-15", "iphone-15-pro", "iphone-15-pro-max",
+    "iphone-16", "iphone-16-pro", "iphone-16-pro-max",
+    "iphone-17", "iphone-17-pro", "iphone-17-pro-max",
+    "iphone-18-pro", "iphone-18-pro-max"
+  ],
+  "price": 2500,
+  "wholesalePrice": 0,
+  "stock": 0,
+  "availableFromSupplier": true,
+  "photos": [
+    "01-noir.jpg",
+    "02-rouge.jpg",
+    "03-rose.jpg",
+    "04-orange.jpg",
+    "05-blanc.jpg",
+    "06-incassable.jpg"
+  ],
+  "description": "انتيشوك MagSafe بـ 2500 دج، والزجاج هدية:\n\n• زوايا مدعّمة تمتص الصدمات وتحمي تيليفونك كي يطيح\n• ظهر mat ما يشدش البصمات، وحلقة MagSafe للشارجور اللاسلكي\n• بلوك كاميرا ملوّن وحلقات تحمي كل عدسة\n• 5 ألوان: أسود، أحمر، وردي، أورونج، أبيض\n🎁 هدية: زجاج حماية Magic HOCO Plus 9H على قياس تيليفونك\n\nمتوفر من iPhone 11 حتى iPhone 18 Pro Max (ماعدا موديلات Plus).\n\nالدفع عند الاستلام، التوصيل لـ 58 ولاية.",
+  "landing": {
+    "layout": "boutique",
+    "lang": "ar",
+    "theme": "light",
+    "accentColor": "#e11d48",
+    "topBanner": "🎁 زجاج Magic HOCO Plus هدية مع كل انتيشوك · الدفع عند الاستلام · 58 ولاية",
+    "headlineHighlight": "زوايا مدعّمة + MagSafe + حماية الكاميرا",
+    "subtitle": "انتيشوك يحمي تيليفونك كي يطيح، بلوك كاميرا ملوّن، ومعاه زجاج Magic HOCO Plus هدية.",
+    "heroBadge": "iPhone 11 → 18 Pro Max",
+    "galleryTitle": "واش كاين في الباك",
+    "designsTitle": "كل الألوان",
+    "designLabel": "اللون",
+    "benefits": [
+      "🛡️ | زوايا مدعّمة | تمتص الصدمات كي يطيح",
+      "🧲 | MagSafe | يخدم مع الشارجور اللاسلكي",
+      "📷 | حماية الكاميرا | حلقات على كل عدسة",
+      "✋ | ظهر mat | ما يشدش البصمات"
+    ],
+    "packDetails": [
+      "📱 | انتيشوك MagSafe | زوايا مدعّمة · ظهر mat · بلوك كاميرا ملوّن · حلقة MagSafe",
+      "🎁 | زجاج Magic HOCO Plus (هدية) | صلابة 9H · طبقة ضد البصمات · على قياس تيليفونك"
+    ],
+    "oldPrice": 3500,
+    "gift": "زجاج Magic HOCO Plus 9H",
+    "bonusPhoto": "06-incassable.jpg",
+    "designs": [
+      { "id": "noir", "name": "أسود", "photo": "01-noir.jpg" },
+      { "id": "rouge", "name": "أحمر", "photo": "02-rouge.jpg" },
+      { "id": "rose", "name": "وردي", "photo": "03-rose.jpg" },
+      { "id": "orange", "name": "أورونج", "photo": "04-orange.jpg" },
+      { "id": "blanc", "name": "أبيض", "photo": "05-blanc.jpg" }
+    ],
+    "faq": [
+      "يناسب تيليفوني؟ | من iPhone 11 حتى iPhone 18 Pro Max، ماعدا موديلات Plus. اختار الموديل تاعك في الاستمارة.",
+      "الزجاج هدية مع كل طلب؟ | إيه، زجاج Magic HOCO Plus 9H على قياس تيليفونك مع كل انتيشوك.",
+      "يخدم مع الشارجور اللاسلكي؟ | إيه، فيه حلقة MagSafe.",
+      "كيفاش نخلّص؟ | تخلّص كي توصلك السلعة، الدفع عند الاستلام.",
+      "توصلو لولايتي؟ | نوصلو لـ 58 ولاية، للدار ولا لمكتب ياليدين."
+    ]
+  }
+}

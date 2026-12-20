@@ -105,6 +105,12 @@ async function main() {
       return { id: d.id, name: d.name, photo, ...(d.hex ? { hex: d.hex } : {}) }
     })
   }
+  // Photo du cadeau (style boutique) donnée par nom de fichier → index dans la galerie
+  if (typeof landing.bonusPhoto === 'string') {
+    const i = (spec.photos || []).indexOf(landing.bonusPhoto)
+    if (i < 0) throw new Error(`Photo du cadeau absente de "photos" : ${landing.bonusPhoto}`)
+    landing.bonusPhoto = i
+  }
   // Configurateur de kit : photos des pièces / variantes données par nom de fichier → index dans la galerie
   if (landing.kitBuilder?.parts) {
     const photoIndex = (f, label) => {

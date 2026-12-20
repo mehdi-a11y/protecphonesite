@@ -163,6 +163,13 @@ export interface ProductLandingContent {
   video?: string;
   /** Titre de la liste des produits (page vitrine) */
   collectionTitle?: string;
+  /**
+   * Mise en page : 'boutique' = style fiche produit (photo qui suit la couleur choisie, couleurs sous la photo,
+   * visuel « coque + cadeau », formulaire juste après). Vide = landing classique par sections.
+   */
+  layout?: 'boutique';
+  /** Photo du cadeau / de l'article offert (index dans la galerie), affichée à côté de la coque (style boutique) */
+  bonusPhoto?: number;
 }
 
 /** Variante d'une pièce de kit (ex. antichoc silicone ou antichoc transparent MagSafe). */

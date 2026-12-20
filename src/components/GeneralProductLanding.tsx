@@ -80,6 +80,8 @@ const TEXTS = {
     crossOnly: 'غير بـ',
     included: 'مرفق',
     faqTitle: 'أسئلة شائعة',
+    allColors: 'كل الألوان',
+    pickModelTitle: 'اختار تيليفونك',
     codNote: 'ما تخلّص والو دروك · تخلّص كي توصلك السلعة',
   },
   fr: {
@@ -141,6 +143,8 @@ const TEXTS = {
     crossOnly: 'pour seulement',
     included: 'Inclus',
     faqTitle: 'Questions fréquentes',
+    allColors: 'Toutes les couleurs',
+    pickModelTitle: 'Choisissez votre téléphone',
     codNote: 'Rien à payer maintenant · paiement à la livraison',
   },
 } as const
@@ -190,6 +194,8 @@ export function themeVars(dark: boolean, accent: string): Record<string, string>
 export function GeneralProductLanding({ product, title, template = 'full' }: Props) {
   const simple = template === 'simple'
   const landing = product.landing ?? {}
+  // Style boutique : fiche produit (photo qui suit la couleur, visuel coque + cadeau, formulaire tout de suite)
+  const boutique = !simple && landing.layout === 'boutique'
   const lang = landing.lang === 'fr' ? 'fr' : 'ar'
   const dark = landing.theme === 'dark'
   const t = TEXTS[lang]
@@ -269,7 +275,8 @@ export function GeneralProductLanding({ product, title, template = 'full' }: Pro
   useEffect(() => {
     setQuantity(packSize || (bundlePrice ? 2 : 1))
     setHint('')
-    setDesignSlots(Array(Math.max(2, packSize)).fill(designs.length === 1 ? designs[0].id : ''))
+    setDesignSlots(Array(Math.max(2, packSize)).fill(designs.length === 1 || boutique ? (designs[0]?.id ?? '') : ''))
+    if (boutique && designs[0] && designs[0].photo >= 0) setSelectedImageIndex(designs[0].photo)
     setActiveSlot(0)
     const firstOrderable = colorOptions.find((c) => isVariantOrderable(product, c.id, GENERAL_MODEL_ID))
     setSelectedColorId(colorOptions.length === 1 && firstOrderable ? firstOrderable.id : '')
@@ -383,6 +390,8 @@ export function GeneralProductLanding({ product, title, template = 'full' }: Pro
   const features = (landing.benefits ?? []).map(parseLandingBenefit).filter((f): f is NonNullable<typeof f> => f != null)
   const ctaText = landing.ctaText?.trim() || t.cta
   const summaryPhoto = (hasDesigns && designPhoto(slotDesign(0))) || heroPhoto
+  const bonusPhoto = typeof landing.bonusPhoto === 'number' && landing.bonusPhoto >= 0 ? photos[landing.bonusPhoto] : undefined
+  const chosenDesign = designs.find((d) => d.id === designSlots[0])
 
   /** Choix d'un motif pour l'emplacement actif, puis passage à l'emplacement suivant vide. */
   const pickDesign = (id: string, slot = activeSlot) => {
@@ -459,7 +468,7 @@ export function GeneralProductLanding({ product, title, template = 'full' }: Pro
       form.setName('')
       form.setPhone('')
       setQuantity(packSize || (bundlePrice ? 2 : 1))
-      setDesignSlots(Array(Math.max(2, packSize)).fill(designs.length === 1 ? designs[0].id : ''))
+      setDesignSlots(Array(Math.max(2, packSize)).fill(designs.length === 1 || boutique ? (designs[0]?.id ?? '') : ''))
       setActiveSlot(0)
       setCrossPicked([])
     }
@@ -588,7 +597,106 @@ export function GeneralProductLanding({ product, title, template = 'full' }: Pro
           </section>
         )}
 
-        {!simple && (<>
+
+        {/* Style boutique : photo + couleurs, prix, visuel « coque + cadeau », puis le formulaire tout de suite */}
+        {boutique && (
+          <section className="pt-4">
+            <div className="relative rounded-3xl bg-[var(--lp-surface)] border border-[var(--lp-border)] shadow-xl shadow-[color:var(--lp-shadow)] overflow-hidden">
+              {photos[selectedImageIndex] ?? heroPhoto ? (
+                <img
+                  src={photos[selectedImageIndex] ?? heroPhoto}
+                  alt={displayTitle}
+                  fetchPriority="high"
+                  className="w-full aspect-square object-cover"
+                />
+              ) : (
+                <div className="aspect-square flex items-center justify-center text-8xl">{product.image}</div>
+              )}
+              {discount > 0 && (
+                <span className="absolute top-3 start-3 px-3 py-1 rounded-full bg-red-600 text-white text-sm font-extrabold shadow"><bdi dir="ltr">-{discount}%</bdi></span>
+              )}
+              {landing.heroBadge && (
+                <span className="absolute bottom-3 start-3 inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/65 text-white font-bold text-xs">
+                  <span className="w-2 h-2 rounded-full bg-green-400" />
+                  <bdi>{landing.heroBadge}</bdi>
+                </span>
+              )}
+            </div>
+
+            {designs.length > 1 && (
+              <div className="mt-3">
+                <p className="text-sm font-bold mb-2">
+                  {landing.designLabel?.trim() || t.color} :{' '}
+                  <span style={{ color: accent }}>{chosenDesign?.name ?? '—'}</span>
+                </p>
+                <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                  {designs.map((d) => {
+                    const on = designSlots[0] === d.id
+                    const orderable = orderableColorIds.has(d.id)
+                    return (
+                      <button
+                        key={d.id}
+                        type="button"
+                        onClick={() => orderable && pickDesign(d.id, 0)}
+                        disabled={!orderable}
+                        className={`shrink-0 w-[68px] rounded-2xl overflow-hidden border-2 transition-all ${
+                          on ? 'border-[var(--lp-accent)] ring-2 ring-[var(--lp-accent)]/40 scale-105' : orderable ? 'border-[var(--lp-border-strong)]' : 'border-[var(--lp-border)] opacity-30'
+                        }`}
+                      >
+                        {designVisual(d, 'w-full aspect-square')}
+                        <span className="block py-0.5 text-[10px] font-bold truncate">{d.name}</span>
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
+
+            <h1 className="mt-4 text-2xl font-extrabold leading-snug">{displayTitle}</h1>
+            {landing.headlineHighlight && <p className="mt-1 font-extrabold" style={{ color: accent }}>{landing.headlineHighlight}</p>}
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-3">
+              <span className="text-4xl font-extrabold" style={{ color: accent }}>{fmt(product.price)}</span>
+              {oldPrice > 0 && <span className="text-lg text-[var(--lp-faint)] line-through">{fmt(oldPrice)}</span>}
+              {oldPrice > 0 && (
+                <span className="px-2.5 py-1 rounded-full bg-green-600 text-white text-xs font-extrabold">{t.save} {fmt(oldPrice - product.price)}</span>
+              )}
+            </div>
+
+            {/* Ce que le client reçoit : la coque (couleur choisie) + le cadeau */}
+            {bonusPhoto && (
+              <div className="mt-4 p-3 rounded-3xl border-2 border-dashed" style={{ borderColor: `${accent}66`, backgroundColor: `${accent}0d` }}>
+                <p className="text-sm font-extrabold mb-2 text-center">📦 {t.packTitle}</p>
+                <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+                  <figure className="text-center">
+                    <img src={summaryPhoto} alt="" className="w-full aspect-square object-cover rounded-2xl border border-[var(--lp-border)]" />
+                    <figcaption className="mt-1 text-xs font-bold leading-tight">{packDetails[0]?.title ?? displayTitle}</figcaption>
+                  </figure>
+                  <span className="w-9 h-9 rounded-full flex items-center justify-center text-white text-2xl font-extrabold" style={{ backgroundColor: accent }}>+</span>
+                  <figure className="relative text-center">
+                    <img src={bonusPhoto} alt="" loading="lazy" className="w-full aspect-square object-cover rounded-2xl border border-[var(--lp-border)]" />
+                    <span className="absolute top-1.5 inset-x-0 mx-auto w-max px-2 py-0.5 rounded-full bg-green-600 text-white text-[11px] font-extrabold">🎁 {t.free}</span>
+                    <figcaption className="mt-1 text-xs font-bold leading-tight">{giftName || includedNames[0] || ''}</figcaption>
+                  </figure>
+                </div>
+              </div>
+            )}
+            {!bonusPhoto && giftBanner && <div className="mt-4">{giftBanner}</div>}
+
+            {features.length > 0 && (
+              <div className="grid grid-cols-2 gap-2 mt-4">
+                {features.map((f, i) => (
+                  <div key={i} className="p-3 rounded-2xl bg-[var(--lp-surface)] border border-[var(--lp-border)]">
+                    <p className="font-extrabold text-sm leading-snug">{f.icon && <span className="me-1">{f.icon}</span>}{f.title}</p>
+                    {f.text && <p className="text-[var(--lp-muted)] text-xs mt-1 leading-relaxed">{f.text}</p>}
+                  </div>
+                ))}
+              </div>
+            )}
+            {trustStrip}
+          </section>
+        )}
+
+        {!simple && !boutique && (<>
         {/* Hero */}
         <section className="pt-8 text-center">
           {landing.badge && (
@@ -765,10 +873,10 @@ export function GeneralProductLanding({ product, title, template = 'full' }: Pro
         <section
           ref={formRef}
           id="commander"
-          className={`${simple ? 'mt-5' : 'mt-12'} p-5 rounded-3xl bg-[var(--lp-surface)] border border-[var(--lp-border)] shadow-xl shadow-[color:var(--lp-shadow)] scroll-mt-4`}
+          className={`${simple || boutique ? 'mt-5' : 'mt-12'} p-5 rounded-3xl bg-[var(--lp-surface)] border border-[var(--lp-border)] shadow-xl shadow-[color:var(--lp-shadow)] scroll-mt-4`}
         >
-          {simple && <p className="text-lg font-extrabold mb-4">{t.orderNow}</p>}
-          <div className={`flex items-start gap-3 mb-4 ${simple ? 'hidden' : ''}`}>
+          {(simple || boutique) && <p className="text-lg font-extrabold mb-4">{t.orderNow} 👇</p>}
+          <div className={`flex items-start gap-3 mb-4 ${simple || boutique ? 'hidden' : ''}`}>
             {summaryPhoto && <img src={summaryPhoto} alt="" className="w-16 h-16 rounded-xl object-cover border border-[var(--lp-border)]" />}
             <div className="min-w-0 flex-1">
               <p className="font-bold leading-snug">{displayTitle}</p>
@@ -787,6 +895,23 @@ export function GeneralProductLanding({ product, title, template = 'full' }: Pro
               {isPhone && (
                 <div data-invalid={err('model')}>
                   <label className={`block text-sm font-semibold mb-1 ${err('model') ? 'text-red-500' : ''}`}>{t.model} <span className="text-red-500">*</span></label>
+                  {boutique ? (
+                    <div dir="ltr" className="grid grid-cols-4 gap-1.5">
+                      {orderableModelIds.map((m) => (
+                        <button
+                          key={m}
+                          type="button"
+                          onClick={() => { setModelId(m); setHint('') }}
+                          className={`px-1 py-2 rounded-xl border-2 text-[11px] font-bold leading-tight transition-colors ${
+                            modelId === m ? 'text-white' : 'border-[var(--lp-border-strong)] bg-[var(--lp-surface)]'
+                          }`}
+                          style={modelId === m ? { backgroundColor: accent, borderColor: accent } : undefined}
+                        >
+                          {getModelName(m).replace(/^iPhone\s*/i, '')}
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
                   <select
                     required
                     dir="ltr"
@@ -799,6 +924,7 @@ export function GeneralProductLanding({ product, title, template = 'full' }: Pro
                       <option key={m} value={m}>{getModelName(m)}</option>
                     ))}
                   </select>
+                  )}
                   {errMsg(err('model'), t.pickModel)}
                 </div>
               )}
@@ -1065,6 +1191,46 @@ export function GeneralProductLanding({ product, title, template = 'full' }: Pro
 
         {simple && trustStrip}
 
+        {boutique && designs.length > 1 && (
+          <section className="mt-10">
+            <h2 className="text-xl font-extrabold mb-3">{landing.designsTitle?.trim() || t.allColors}</h2>
+            <div className="grid grid-cols-2 gap-3">
+              {designs.map((d) => (
+                <button
+                  key={d.id}
+                  type="button"
+                  onClick={() => { if (orderableColorIds.has(d.id)) pickDesign(d.id, 0); scrollToForm() }}
+                  className="text-start rounded-2xl overflow-hidden border border-[var(--lp-border)] bg-[var(--lp-surface)]"
+                >
+                  {designVisual(d, 'w-full aspect-square')}
+                  <span className="flex items-center justify-between gap-2 px-3 py-2">
+                    <span className="font-bold text-sm truncate">{d.name}</span>
+                    <span className="shrink-0 text-xs font-bold px-2 py-1 rounded-full text-white" style={{ backgroundColor: accent }}>{t.cta}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+        {boutique && packDetails.length > 0 && (
+          <section className="mt-10 space-y-3">
+            {landing.galleryTitle && <h2 className="text-xl font-extrabold">{landing.galleryTitle}</h2>}
+            {packDetails.map((f, i) => (
+              <div key={i} className="flex items-start gap-3 p-4 rounded-2xl bg-[var(--lp-surface)] border border-[var(--lp-border)]">
+                <span className="shrink-0 w-11 h-11 rounded-xl flex items-center justify-center text-xl" style={{ backgroundColor: `${accent}1a` }}>{f.icon || i + 1}</span>
+                <div className="min-w-0">
+                  <p className="font-extrabold">{f.title}</p>
+                  {f.text && (
+                    <ul className="text-[var(--lp-muted)] text-sm mt-1 leading-relaxed space-y-0.5">
+                      {f.text.split(' · ').map((part, j) => <li key={j}>• {part}</li>)}
+                    </ul>
+                  )}
+                </div>
+              </div>
+            ))}
+          </section>
+        )}
+
         {/* Questions fréquentes : lèvent les derniers doutes avant de commander */}
         {faq.length > 0 && (
           <section className="mt-10">
@@ -1101,6 +1267,7 @@ export function GeneralProductLanding({ product, title, template = 'full' }: Pro
       {available && !formVisible && !confirmed && (
         <div className="fixed bottom-0 inset-x-0 z-40 p-3 bg-[var(--lp-bar)] border-t border-[var(--lp-border)]">
           <div className="max-w-xl mx-auto flex items-center gap-3">
+            {boutique && summaryPhoto && <img src={summaryPhoto} alt="" className="shrink-0 w-12 h-12 rounded-xl object-cover border border-[var(--lp-border)]" />}
             <div className="shrink-0 leading-tight">
               <p className="text-lg font-extrabold" style={{ color: accent }}>{fmt(product.price)}</p>
               {oldPrice > 0 && <p className="text-xs text-[var(--lp-faint)] line-through">{fmt(oldPrice)}</p>}
