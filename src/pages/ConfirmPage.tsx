@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { getOrders, setOrderStatus, updateOrder, updateOrderYalidine, isConfirmateurAuthenticated, loginConfirmateur, logoutConfirmateur, type Order, type CartItem } from '../types'
-import { createParcelOnYalidine, syncOrdersWithYalidine } from '../yalidine'
+import { createParcelOnYalidine, createParcelsOnYalidine, syncOrdersWithYalidine } from '../yalidine'
 import { groupOrderLines, IPHONE_MODELS, ANTICHOC_COLORS, getColorName, normalizeProduct, getModelName, type Antichoc, type IPhoneModelId } from '../data'
 import { getScreenProtectorUpsell, getSmartFoldUpsell, getNanoPopUpsell, getCardHolderMagSafeUpsell } from '../data-screen-protector'
 import { apiGetProducts, AUTH_EXPIRED_EVENT } from '../api'
@@ -382,17 +382,11 @@ export function ConfirmPage() {
     if (ordersToSendToYalidine.length === 0) return
     setYalidineSendingAll(true)
     setYalidineMsg(null)
-    let ok = 0
-    const errors: string[] = []
-    for (const order of ordersToSendToYalidine) {
-      const result = await createParcelOnYalidine(order)
-      if (result.success) {
-        await updateOrderYalidine(order.id, { tracking: result.tracking, sentAt: new Date().toISOString() })
-        ok++
-      } else {
-        errors.push(`${order.id}: ${result.error}`)
-      }
-    }
+    const results = await createParcelsOnYalidine(ordersToSendToYalidine, async (order, tracking) => {
+      await updateOrderYalidine(order.id, { tracking, sentAt: new Date().toISOString() })
+    })
+    const errors = results.flatMap((r) => ('error' in r ? [`${r.order.id}: ${r.error}`] : []))
+    const ok = results.length - errors.length
     const orders = await getOrders()
     setOrders(orders)
     setSelectedOrder(null)

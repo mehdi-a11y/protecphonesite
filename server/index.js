@@ -59,6 +59,7 @@ import {
   dbDeleteCollection,
 } from './db.js'
 import { getBureauxByWilaya, getCommuneByStopdeskId } from './yalidine-bureaux.js'
+import { createYalidineClient, createCache, YalidineUnavailableError } from './yalidine-client.js'
 import { sendOrderConfirmationWhatsApp, normalizePhoneToE164 } from './whatsapp.js'
 import { sendNewOrderNotificationToConfirmateurs, sendOrderChangeRequestToConfirmateurs, isEmailConfigured, sendTestEmail } from './email.js'
 
@@ -92,9 +93,23 @@ app.use(express.urlencoded({ extended: true, limit: '100mb' }))
 // --- Authentification admin / confirmateur (voir server/auth.js) ---
 app.post('/api/auth/login', loginHandler)
 
-const YALIDINE_API_BASE = 'https://api.yalidine.app/v1/'
+// Surchargeable uniquement pour les tests (fausse API locale)
+const YALIDINE_API_BASE = process.env.YALIDINE_API_BASE || 'https://api.yalidine.app/v1/'
 const API_ID = process.env.YALIDINE_API_ID || ''
 const API_TOKEN = process.env.YALIDINE_API_TOKEN || ''
+
+// Tous les appels à Yalidine passent par ce client (file d'attente + quotas) : ne pas utiliser fetch directement.
+const yalidine = createYalidineClient({ baseUrl: YALIDINE_API_BASE, apiId: API_ID, apiToken: API_TOKEN })
+const cachedCenters = createCache({ ttlMs: 24 * 60 * 60 * 1000, failureTtlMs: 10 * 60 * 1000 })
+const cachedStatuses = createCache({ ttlMs: 2 * 60 * 1000 })
+
+function sendYalidineError(res, err) {
+  if (err instanceof YalidineUnavailableError) {
+    res.setHeader('Retry-After', String(err.retryAfterSeconds))
+    return res.status(err.status).json({ error: err.message, code: err.code })
+  }
+  return res.status(502).json({ error: err.message || 'Erreur lors de l\'appel à Yalidine.' })
+}
 
 let sharpInstancePromise = null
 function getSharp() {
@@ -241,21 +256,30 @@ async function isValidCommuneForWilaya(communeName, wilayaNum) {
   return names.some((n) => n.trim().toLowerCase() === normalized)
 }
 
-async function fetchYalidineCentersForWilaya(wilayaCode) {
-  for (const endpoint of ['centers', 'stopdesks']) {
-    try {
-      const url = new URL(endpoint, YALIDINE_API_BASE)
-      url.searchParams.set('wilaya_id', wilayaCode)
-      const response = await fetch(url.toString(), {
-        headers: { 'X-API-ID': API_ID, 'X-API-TOKEN': API_TOKEN },
+/** Bureaux Yalidine d'une wilaya (gardés 24 h). Retourne [] si l'API est indisponible. */
+async function getYalidineCenters(wilayaCode) {
+  const wilayaId = Number(wilayaCode)
+  if (!API_ID || !API_TOKEN || !Number.isInteger(wilayaId) || wilayaId < 1 || wilayaId > 58) return []
+  try {
+    return await cachedCenters(wilayaId, async () => {
+      const { ok, status, data } = await yalidine.request('centers/', {
+        query: { wilaya_id: wilayaId },
+        maxWaitMs: 5000,
+        timeoutMs: 8000,
       })
-      const data = await response.json().catch(() => ({}))
-      if (!response.ok) continue
-      const list = Array.isArray(data) ? data : (data.data ?? data.centers ?? data.stopdesks ?? [])
-      return list.map((s) => Number(s.id ?? s.center_id ?? s.stopdesk_id)).filter((n) => !Number.isNaN(n))
-    } catch (_) {}
+      if (!ok) throw new Error(`centers: HTTP ${status}`)
+      const list = Array.isArray(data) ? data : (data.data ?? data.centers ?? [])
+      return Array.isArray(list) ? list : []
+    })
+  } catch (e) {
+    console.warn('[Yalidine centers]', e.message)
+    return []
   }
-  return []
+}
+
+async function fetchYalidineCentersForWilaya(wilayaCode) {
+  const list = await getYalidineCenters(wilayaCode)
+  return list.map((s) => Number(s.id ?? s.center_id ?? s.stopdesk_id)).filter((n) => !Number.isNaN(n))
 }
 
 app.post('/api/yalidine/parcels', requireStaff, async (req, res) => {
@@ -331,22 +355,22 @@ app.post('/api/yalidine/parcels', requireStaff, async (req, res) => {
   }
 
   try {
-    const response = await fetch(`${YALIDINE_API_BASE}parcels/`, {
+    const { status, data } = await yalidine.request('parcels/', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-API-ID': API_ID,
-        'X-API-TOKEN': API_TOKEN,
-      },
-      body: JSON.stringify(normalizedParcels),
+      body: normalizedParcels,
+      maxWaitMs: 20_000,
+      timeoutMs: 35_000,
     })
-
-    const data = await response.json().catch(() => ({}))
-    res.status(response.status).json(data)
+    res.status(status).json(data)
   } catch (err) {
-    res.status(502).json({
-      error: err.message || 'Erreur lors de l\'appel à Yalidine.',
-    })
+    if (err.name === 'TimeoutError') {
+      // Le colis a pu être créé malgré l'absence de réponse : ne surtout pas renvoyer automatiquement.
+      return res.status(504).json({
+        error: 'Yalidine n\'a pas répondu à temps. Vérifiez dans votre espace Yalidine si le colis existe avant de le renvoyer.',
+        code: 'YALIDINE_TIMEOUT',
+      })
+    }
+    sendYalidineError(res, err)
   }
 })
 
@@ -368,31 +392,8 @@ app.get('/api/yalidine/stopdesks', async (req, res) => {
     })).filter((s) => s.id != null)
   }
 
-  if (API_ID && API_TOKEN) {
-    const wilayaName = Object.keys(WILAYA_NAME_TO_CODE).find((k) => WILAYA_NAME_TO_CODE[k] === wilaya) || ''
-    for (const endpoint of ['stopdesks', 'centers']) {
-      for (const param of [
-        () => ({ wilaya_id: wilaya }),
-        () => (wilayaName ? { wilaya: wilayaName } : null),
-      ]) {
-        const params = param()
-        if (!params || !wilaya) continue
-        try {
-          const url = new URL(endpoint, YALIDINE_API_BASE)
-          Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v))
-          const response = await fetch(url.toString(), {
-            headers: { 'X-API-ID': API_ID, 'X-API-TOKEN': API_TOKEN },
-          })
-          const data = await response.json().catch(() => ({}))
-          if (response.ok) {
-            const fromApi = normalize(data, wilaya)
-            if (fromApi.length > 0) return res.json({ stopdesks: fromApi })
-          }
-          // En cas d'erreur API (401, 500, etc.) ou liste vide : on passe à la liste statique pour que le client ait toujours des bureaux
-        } catch (_) {}
-      }
-    }
-  }
+  const fromApi = normalize(await getYalidineCenters(wilaya), wilaya)
+  if (fromApi.length > 0) return res.json({ stopdesks: fromApi })
 
   // Liste statique : toujours utilisée si l'API n'a rien renvoyé (même avec only_from_api=1), pour que le client puisse toujours choisir un bureau
   let stopdesks = []
@@ -424,18 +425,11 @@ app.get('/api/yalidine/parcels/status', requireStaff, async (req, res) => {
   }
 
   try {
-    const url = new URL('parcels', YALIDINE_API_BASE)
-    url.searchParams.set('tracking', trackings.join(','))
-    const response = await fetch(url.toString(), {
-      method: 'GET',
-      headers: {
-        'X-API-ID': API_ID,
-        'X-API-TOKEN': API_TOKEN,
-      },
-    })
-    const data = await response.json().catch(() => ({}))
-    if (!response.ok) {
-      return res.status(response.status).json(data)
+    const key = [...trackings].sort().join(',')
+    const { ok, status, data } = await cachedStatuses(key, () =>
+      yalidine.request('parcels/', { query: { tracking: trackings.join(',') } }))
+    if (!ok) {
+      return res.status(status).json(data)
     }
 
     // Normaliser la réponse : Yalidine peut renvoyer { data: [...] }, [ ... ], ou { "YAL-xxx": { status: "Livré" } }
@@ -457,9 +451,7 @@ app.get('/api/yalidine/parcels/status', requireStaff, async (req, res) => {
     }
     res.json({ statuses })
   } catch (err) {
-    res.status(502).json({
-      error: err.message || 'Erreur lors de l\'appel à Yalidine.',
-    })
+    sendYalidineError(res, err)
   }
 })
 

@@ -169,6 +169,80 @@ export async function createParcelOnYalidine(
   }
 }
 
+const BULK_SIZE = 20
+
+export type BulkSendResult = { order: Order; tracking: string } | { order: Order; error: string }
+
+/**
+ * Crée les colis de plusieurs commandes en regroupant les envois (20 commandes par requête)
+ * au lieu d'une requête par commande, pour respecter les quotas Yalidine.
+ * onSent est appelé après chaque groupe, pour enregistrer les suivis au fur et à mesure.
+ */
+export async function createParcelsOnYalidine(
+  orders: Order[],
+  onSent: (order: Order, tracking: string) => Promise<void>,
+): Promise<BulkSendResult[]> {
+  const results: BulkSendResult[] = []
+  let queue = [...orders]
+
+  while (queue.length > 0) {
+    const group = queue.slice(0, BULK_SIZE)
+    let status = 0
+    let data: any = {}
+    try {
+      const res = await authFetch('/api/yalidine/parcels', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(group.map(orderToParcelPayload)),
+      })
+      status = res.status
+      data = await res.json().catch(() => ({}))
+    } catch (err) {
+      data = { error: err instanceof Error ? err.message : String(err) }
+    }
+
+    if (status < 200 || status >= 300) {
+      const error =
+        formatYalidineErrorMessage(data?.code && data?.message ? data.message : data?.error ?? data?.message) ||
+        `Erreur ${status}`
+      // Commande refusée à la validation (400) : on l'écarte et on renvoie les autres, rien n'a été créé.
+      const rejected =
+        status === 400
+          ? group.find((o) => o.id === data?.order_id) ??
+            group.find((o) => error.split(/[^\w-]+/).includes(o.id))
+          : undefined
+      if (rejected) {
+        results.push({ order: rejected, error })
+        queue = queue.filter((o) => o !== rejected)
+        continue
+      }
+      // Quota, panne ou erreur non attribuable : on arrête, insister ne ferait qu'aggraver le blocage.
+      results.push(...queue.map((order) => ({ order, error })))
+      return results
+    }
+
+    for (const [i, order] of group.entries()) {
+      const result = data?.[order.id] ?? data?.[i]
+      const tracking = result?.tracking ? String(result.tracking).toUpperCase() : ''
+      if (!tracking) {
+        results.push({
+          order,
+          error: formatYalidineErrorMessage(result?.message) || 'Réponse Yalidine sans numéro de suivi',
+        })
+        continue
+      }
+      try {
+        await onSent(order, tracking)
+        results.push({ order, tracking })
+      } catch {
+        results.push({ order, error: `colis créé (${tracking}) mais suivi non enregistré : ne pas renvoyer` })
+      }
+    }
+    queue = queue.slice(group.length)
+  }
+  return results
+}
+
 /** Récupère le statut des colis depuis le proxy (appel API Yalidine). */
 export async function getParcelStatuses(
   trackings: string[],
